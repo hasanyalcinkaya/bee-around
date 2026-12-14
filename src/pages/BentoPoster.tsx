@@ -41,14 +41,9 @@ import {
   buildThematicBackupTiles,
 } from './bentoTiles'
 import { POSTER_GRID_AREA, POSTER_GRID_H, POSTER_GRID_W } from '../lib/posterGrid'
+import ThemeToggle from '../components/ThemeToggle'
+import type { AppTheme } from '../lib/theme'
 import './BentoPoster.css'
-
-type PosterThemeId =
-  | 'playful'
-  | 'canopy'
-  | 'prism'
-  | 'afterdark'
-  | 'acidgarden'
 
 // Only the first poster of a page load is timed: it is what someone opening
 // a shared link waits for, measured from the start of the page load.
@@ -65,9 +60,8 @@ type PosterView = {
 interface Props {
   selectedPlace: Place
   onPlaceChange: (place: Place) => void
-  theme: PosterThemeId
-  themeOptions: Array<{ id: PosterThemeId; label: string; swatch: string }>
-  onThemeChange: (theme: PosterThemeId) => void
+  theme: AppTheme
+  onThemeChange: (theme: AppTheme) => void
   commonNameLanguage: UiLanguage
   onLanguageChange: (language: UiLanguage) => void
   onShowAbout?: () => void
@@ -81,7 +75,6 @@ function BentoPoster({
   selectedPlace,
   onPlaceChange,
   theme,
-  themeOptions,
   onThemeChange,
   commonNameLanguage,
   onLanguageChange,
@@ -89,23 +82,14 @@ function BentoPoster({
   initialSeed,
   initialParams,
 }: Props) {
-  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false)
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const uiText = getUiText(commonNameLanguage)
   // Printing always renders the canonical wide poster, whatever the screen is.
   const [forcePosterWide, setForcePosterWide] = useState(false)
   const pendingPrintRef = useRef(false)
   const GRID_W = usePosterColumns(forcePosterWide)
-  const themeMenuRef = useRef<HTMLDivElement | null>(null)
   const languageMenuRef = useRef<HTMLDivElement | null>(null)
-  const closeThemeMenu = () => setIsThemeMenuOpen(false)
   const closeLanguageMenu = () => setIsLanguageMenuOpen(false)
-  const activeThemeOption =
-    themeOptions.find((option) => option.id === theme) ?? themeOptions[0]
-  const selectTheme = (nextTheme: PosterThemeId) => {
-    onThemeChange(nextTheme)
-    closeThemeMenu()
-  }
   const selectLanguage = (language: UiLanguage) => {
     onLanguageChange(language)
     closeLanguageMenu()
@@ -255,7 +239,6 @@ function BentoPoster({
   const isLoadingSnapshot = !view && shownView?.placeId !== selectedPlace.id
   const isToolbarDisabled = isLoadingSnapshot
   // Menus never show over the loader.
-  const showThemeMenu = isThemeMenuOpen && !isToolbarDisabled
   const showLanguageMenu = isLanguageMenuOpen && !isToolbarDisabled
   const shownCols = shownView?.cols ?? GRID_W
   const shownRows = POSTER_GRID_AREA / shownCols
@@ -273,23 +256,15 @@ function BentoPoster({
   }, [hasSpecies])
 
   useEffect(() => {
-    if (!isLanguageMenuOpen && !isThemeMenuOpen) return
+    if (!isLanguageMenuOpen) return
 
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node
-      const isInsideLanguageMenu = languageMenuRef.current?.contains(target)
-      const isInsideThemeMenu = themeMenuRef.current?.contains(target)
-      if (!isInsideLanguageMenu && !isInsideThemeMenu) {
-        closeThemeMenu()
-        closeLanguageMenu()
-      }
+      if (!languageMenuRef.current?.contains(target)) closeLanguageMenu()
     }
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        closeThemeMenu()
-        closeLanguageMenu()
-      }
+      if (event.key === 'Escape') closeLanguageMenu()
     }
 
     document.addEventListener('mousedown', handlePointerDown)
@@ -298,7 +273,7 @@ function BentoPoster({
       document.removeEventListener('mousedown', handlePointerDown)
       document.removeEventListener('keydown', handleEscape)
     }
-  }, [isLanguageMenuOpen, isThemeMenuOpen])
+  }, [isLanguageMenuOpen])
 
   const handleDownloadPdf = () => {
     if (isToolbarDisabled) return
@@ -376,16 +351,26 @@ function BentoPoster({
           }}
           title={uiText.toolbar.regenerateTitle}
         >
-          ↻ {uiText.toolbar.regenerate}
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+            <path d="M20 4v4.5h-4.5" />
+          </svg>
+          {uiText.toolbar.regenerate}
         </button>
         <button
           type="button"
-          className="bento-toolbar__btn"
+          className="bento-toolbar__btn bento-toolbar__btn--pdf"
+          aria-label={uiText.toolbar.pdf}
           onClick={handleDownloadPdf}
           disabled={isToolbarDisabled}
           title={uiText.toolbar.pdfTitle}
         >
-          ⤓ {uiText.toolbar.pdf}
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 4v11" />
+            <path d="m7 10.5 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+          <span className="bento-toolbar__label">{uiText.toolbar.pdf}</span>
         </button>
         {onShowAbout && (
           <button
@@ -403,51 +388,12 @@ function BentoPoster({
             </svg>
           </button>
         )}
-        <div className="bento-toolbar__menu" ref={themeMenuRef}>
-          <button
-            type="button"
-            className="bento-toolbar__icon-btn bento-toolbar__icon-btn--theme"
-            title={uiText.toolbar.theme}
-            aria-label={uiText.toolbar.theme}
-            aria-haspopup="menu"
-            aria-expanded={showThemeMenu}
-            disabled={isToolbarDisabled}
-            onClick={() =>
-              setIsThemeMenuOpen((open) => {
-                const next = !open
-                if (next) closeLanguageMenu()
-                return next
-              })
-            }
-            style={{ '--theme-swatch': activeThemeOption?.swatch } as React.CSSProperties}
-          >
-            <span className="bento-toolbar__theme-trigger-swatch" aria-hidden="true" />
-          </button>
-          {showThemeMenu && (
-            <div className="bento-toolbar__theme-popover" role="menu" aria-label={uiText.toolbar.theme}>
-              {themeOptions.map((option) => {
-                const isActive = option.id === theme
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isActive}
-                    aria-label={option.label}
-                    title={option.label}
-                    className={
-                      'bento-toolbar__theme-option' +
-                      (isActive ? ' bento-toolbar__theme-option--active' : '')
-                    }
-                    disabled={isToolbarDisabled}
-                    style={{ '--swatch': option.swatch } as React.CSSProperties}
-                    onClick={() => selectTheme(option.id)}
-                  />
-                )
-              })}
-            </div>
-          )}
-        </div>
+        <ThemeToggle
+          theme={theme}
+          onChange={onThemeChange}
+          label={uiText.toolbar.theme}
+          disabled={isToolbarDisabled}
+        />
         <div className="bento-toolbar__menu" ref={languageMenuRef}>
           <button
             type="button"
@@ -457,13 +403,7 @@ function BentoPoster({
             aria-haspopup="menu"
             aria-expanded={showLanguageMenu}
             disabled={isToolbarDisabled}
-            onClick={() =>
-              setIsLanguageMenuOpen((open) => {
-                const next = !open
-                if (next) closeThemeMenu()
-                return next
-              })
-            }
+            onClick={() => setIsLanguageMenuOpen((open) => !open)}
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7">
               <circle cx="12" cy="12" r="8.5" />

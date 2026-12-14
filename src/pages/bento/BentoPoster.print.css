@@ -1,29 +1,25 @@
 /* ═══════════════════════════════════════════════════════
-   BentoPoster — print / PDF stylesheet (Track A)
+   BentoPoster — print / PDF stylesheet
 
-   Goal: produce a high-fidelity, print-ready PDF when the user
-   triggers the browser's print dialog ("Save as PDF").
+   Goal: a print-ready PDF from the browser's print dialog
+   ("Save as PDF").
 
-   Design notes:
-   - Text and inline SVG remain vector — only raster images and
-     the WebGL globe canvas are rasterised at the print DPI.
-   - `@page { size: ... }` is injected dynamically from JS so the
-     page exactly matches the current grid aspect ratio. The rule
-     below is only a fallback for "Print" invoked from the menu.
+   - Text and inline SVG stay vector; only photos are rasterised,
+     at the print DPI.
+   - `@page { size: ... }` is injected from JS (lib/printPoster) so
+     the page matches the grid's aspect ratio. The rule below is only
+     a fallback for "Print" invoked from the browser menu.
    - Everything print-related lives in this file. No tile component
      needs to know about PDF generation.
    ═══════════════════════════════════════════════════════ */
 
 @media print {
   :root {
-    --print-card-border: 0.92mm;
-    --print-detail-border: 0.52mm;
     --print-grid-gap: 3.4mm;
     --print-grid-padding: 5.2mm;
     --print-page-padding: 12mm;
     --print-page-padding-x: var(--print-page-padding);
     --print-page-padding-y: var(--print-page-padding);
-    --print-shadow: 1.45mm 1.45mm 0 0 rgb(var(--color-ink));
   }
 
   /* Fallback page — JS injects an exact-aspect rule with higher
@@ -33,12 +29,10 @@
     margin: 0;
   }
 
-  /* Make sure card backgrounds, accent fills, and the shell gradient
-     actually print. Without this, Chrome strips backgrounds. */
+  /* Without this, Chrome strips card and canvas backgrounds. */
   html,
   body,
   .bento-shell,
-  .bento-shell::before,
   .bento-card,
   .bento-grid-wrap,
   .bento-grid {
@@ -54,42 +48,16 @@
     overflow: hidden !important;
   }
 
-  /* Keep the screen's painted canvas visible around the poster instead
-     of letting the grid run edge-to-edge in the exported PDF. */
   .bento-shell {
     min-height: 0 !important;
-    padding:
-      var(--print-page-padding-y)
-      var(--print-page-padding-x) !important;
     height: 100% !important;
+    padding: var(--print-page-padding-y) var(--print-page-padding-x) !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgb(var(--color-overlay-light) / 0.2) 0%, transparent 62%),
-      rgb(var(--color-canvas)) !important;
+    background: rgb(var(--color-canvas)) !important;
   }
 
-  .bento-shell::before {
-    position: fixed !important;
-    inset: -18mm !important;
-    opacity: calc(var(--hex-field-opacity) * 1.15) !important;
-    transform: none !important;
-    mask-size: 26rem 22.5rem !important;
-    -webkit-mask-size: 26rem 22.5rem !important;
-  }
-
-  .bento-shell::after {
-    position: fixed !important;
-    inset: -18mm !important;
-    opacity: calc(var(--hex-field-opacity) * 0.5) !important;
-    transform: translate(6px, 4px) !important;
-    mask-size: 26rem 22.5rem !important;
-    mask-position: 6px 4px !important;
-    -webkit-mask-size: 26rem 22.5rem !important;
-    -webkit-mask-position: 6px 4px !important;
-  }
-
-  /* Hide interactive chrome that has no place on a printed poster. */
+  /* Interactive chrome has no place on a printed poster. */
   .bento-toolbar,
   .bento-lock-btn,
   .bento-species-info,
@@ -99,14 +67,14 @@
     display: none !important;
   }
 
-  /* Remove the dim/blur applied while data loads — if the user prints
-     mid-load, at least the partial poster prints crisply. */
+  /* If the user prints mid-load, the partial poster still prints crisply. */
   .bento-grid-wrap--loading .bento-grid {
+    opacity: 1 !important;
     filter: none !important;
   }
 
-  /* Grid fills the inset content box. The JS page size accounts for this
-     padding, so the inner box keeps the exact poster aspect ratio. */
+  /* The JS page size accounts for this padding, so the inner box keeps the
+     exact poster aspect ratio. */
   .bento-grid-wrap {
     width: 100% !important;
     height: 100% !important;
@@ -121,27 +89,13 @@
     display: block !important;
     width: min(66%, 210mm) !important;
     margin: 0 !important;
-    padding-top: 1.25mm !important;
-    border-top: 0.28mm solid rgb(var(--color-ink) / 0.22) !important;
-    background: transparent !important;
-    color: rgb(var(--color-ink-soft)) !important;
-    font-family: var(--font-body) !important;
+    color: rgb(var(--color-muted)) !important;
+    font-family: var(--font-sans) !important;
     font-size: 1.92mm !important;
-    font-weight: 700 !important;
-    letter-spacing: 0 !important;
+    font-weight: 500 !important;
     line-height: 1.32 !important;
     text-align: center !important;
     transform: translateX(-50%) !important;
-  }
-
-  .theme-afterdark .bento-print-footer {
-    border-top-color: rgb(var(--color-on-dark) / 0.42) !important;
-    color: rgb(var(--color-on-dark)) !important;
-  }
-
-  .theme-acidgarden .bento-print-footer {
-    border-top-color: rgb(var(--color-on-dark) / 0.42) !important;
-    color: rgb(var(--color-on-dark)) !important;
   }
 
   .bento-grid {
@@ -149,8 +103,6 @@
     width: 100% !important;
     height: 100% !important;
     margin: 0 !important;
-    /* Keep the on-screen gap proportions; absolute units are more
-       predictable than clamp(vw) at print resolution. */
     gap: var(--print-grid-gap) !important;
     padding: var(--print-grid-padding) !important;
     box-sizing: border-box !important;
@@ -159,9 +111,8 @@
     justify-items: stretch !important;
   }
 
-  /* Framer Motion sets inline transforms/opacity. On a settled poster
-     these resolve to opacity:1, transform:none, but defensively force
-     the printed state so an in-flight animation never bleeds into PDF. */
+  /* Framer Motion sets inline transforms/opacity; force the settled state
+     so an in-flight animation never bleeds into the PDF. */
   .bento-grid > * {
     opacity: 1 !important;
     transform: none !important;
@@ -169,363 +120,114 @@
     transition: none !important;
   }
 
-  /* Keep the screen's punchy neo-brutalist frame in the exported PDF. */
   .bento-card {
     break-inside: avoid;
     page-break-inside: avoid;
-    border-width: var(--print-card-border) !important;
-    border-radius: 3.2mm !important;
-    box-shadow: var(--print-shadow) !important;
+    border-width: 0.3mm !important;
+    border-radius: 3.6mm !important;
+    box-shadow: none !important;
   }
 
-  .bento-card--title,
-  .bento-card--hero,
-  .bento-card--mini,
-  .bento-card--stats,
-  .bento-sources {
-    border-radius: 3.2mm !important;
+  .bento-card--locked {
+    border-color: rgb(var(--color-line)) !important;
   }
 
-  .bento-title__layout,
-  .bento-hero__img,
-  .bento-card--mini > .bento-mini__img {
-    border-radius: calc(3.2mm - var(--print-card-border)) calc(3.2mm - var(--print-card-border)) 0 0 !important;
-  }
-
-  .bento-card--title .bento-title__layout,
-  .bento-card--stats .bento-stats {
-    border-radius: calc(3.2mm - var(--print-card-border)) !important;
-  }
-
-  .bento-hero__body,
-  .bento-stats__source,
-  .bento-sightings__metadata,
-  .bento-sightings__datasets,
-  .bento-sources__logos,
-  .bento-img-placeholder {
-    border-top-width: var(--print-detail-border) !important;
-  }
-
-  .bento-strip__item img,
-  .bento-mini__badge,
-  .bento-mini__ribbon,
-  .bento-image-source-badge,
-  .bento-image-source-badge__tooltip,
-  .bento-comparison__avatar,
-  .bento-evidence__bar,
-  .bento-evidence__dot,
-  .bento-iucn__main,
-  .bento-iucn__icon,
-  .bento-source-logo {
-    border-width: var(--print-detail-border) !important;
-  }
-
-  .bento-evidence__seg + .bento-evidence__seg,
-  .bento-season-bars__track {
-    border-width: var(--print-detail-border) !important;
-  }
-
+  /* Type scaled for an A3 sheet read at arm's length. */
   .bento-title__place {
-    font-size: 4.15rem !important;
-    -webkit-text-stroke-width: 0.035em !important;
-    text-shadow: 0.065em 0.065em 0 rgb(var(--color-paper)) !important;
+    font-size: 4rem !important;
   }
 
   .bento-title__sub,
-  .bento-card__kicker {
-    font-size: 0.94rem !important;
+  .bento-card__kicker,
+  .bento-sightings__label,
+  .bento-sightings__iucn-pill,
+  .bento-sightings__rank-label,
+  .bento-sightings__iucn-head,
+  .bento-sightings__ranks-head {
+    font-size: 0.95rem !important;
+  }
+
+  .bento-title__sub {
+    height: 1.75rem !important;
+    padding: 0 0.875rem !important;
   }
 
   .bento-hero__name {
-    font-size: 2.18rem !important;
-    line-height: 0.98 !important;
+    font-size: 2.25rem !important;
   }
 
   .bento-hero__sci {
-    font-size: 0.94rem !important;
-  }
-
-  .bento-hero__taxon,
-  .bento-hero__count,
-  .bento-card__sub {
-    font-size: 0.94rem !important;
+    font-size: 1.05rem !important;
   }
 
   .bento-mini__name {
-    font-size: 1.02rem !important;
-    line-height: 1.05 !important;
+    font-size: 1.1rem !important;
   }
 
   .bento-mini__sci,
-  .bento-mini__count,
-  .bento-mini__status {
-    font-size: 0.72rem !important;
-    line-height: 1.1 !important;
+  .bento-media__count {
+    font-size: 0.85rem !important;
+  }
+
+  .bento-hero__media .bento-media__count {
+    font-size: 1.1rem !important;
+  }
+
+  .bento-mini__body .bento-pill {
+    display: inline-flex !important;
+    height: 1.5rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  .bento-hero__body .bento-pill {
+    height: 1.75rem !important;
+    font-size: 0.9rem !important;
   }
 
   .bento-sightings__num {
-    font-size: 2.34rem !important;
-    line-height: 0.98 !important;
+    font-size: 2.4rem !important;
   }
 
   .bento-sightings__pct,
   .bento-sightings__iucn-count,
   .bento-sightings__rank-pct {
-    font-size: 1.32rem !important;
-  }
-
-  .bento-sightings__label,
-  .bento-sightings__iucn-head,
-  .bento-sightings__iucn-pill,
-  .bento-sightings__rank-label,
-  .bento-sightings__ranks-head {
-    font-size: 0.96rem !important;
-  }
-
-  .bento-strip__name,
-  .bento-season-bars__label,
-  .bento-season__chip,
-  .bento-evidence__label,
-  .bento-iucn__label,
-  .bento-how__label,
-  .bento-sources__line,
-  .bento-source-logo__caption {
-    font-size: 0.78rem !important;
-  }
-
-  .bento-how__pct,
-  .bento-evidence__pct {
     font-size: 1rem !important;
-  }
-
-  .bento-mini__badge,
-  .bento-mini__ribbon,
-  .bento-image-source-badge,
-  .bento-strip__badge {
-    font-size: 0.64rem !important;
-    border-radius: 1.3mm !important;
-  }
-
-  .bento-mini__ribbon {
-    display: block !important;
-    right: 0.32rem !important;
-    bottom: 0.32rem !important;
-    max-width: calc(100% - 0.64rem) !important;
-    padding: 0.1rem 0.36rem !important;
-  }
-
-  .bento-card--mini {
-    --bento-mini-img-ratio: 1.56 !important;
-  }
-
-  .bento-card--mini > .bento-mini__name,
-  .bento-card--mini > .bento-mini__sci,
-  .bento-card--mini > .bento-mini__count,
-  .bento-card--mini > .bento-mini__status {
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
-  }
-
-  .bento-card--sightings {
-    padding: 1rem 1.05rem !important;
-    gap: 0.5rem !important;
-  }
-
-  .bento-sightings__breakdown {
-    gap: 0.34rem !important;
-    margin-top: 0.5rem !important;
-    padding-top: 0.6rem !important;
-  }
-
-  .bento-sightings__row {
-    grid-template-columns: 4.1rem minmax(0, 1fr) !important;
-    gap: 0.38rem !important;
-  }
-
-  .bento-sightings__pct {
-    text-align: left !important;
-  }
-
-  .bento-sightings__iucn {
-    margin-top: 0.58rem !important;
-    padding-top: 0.58rem !important;
-  }
-
-  .bento-sightings__iucn-pill {
-    gap: 0.35rem !important;
-  }
-
-  .bento-sightings__iucn-pills {
-    gap: 0.3rem !important;
-  }
-
-  .bento-sightings__iucn-dot {
-    width: 0.42rem !important;
-    height: 0.42rem !important;
-  }
-
-  .bento-sightings__rank-head {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) auto !important;
-    align-items: start !important;
-  }
-
-  .bento-sightings__rank-pct {
-    text-align: right !important;
   }
 
   .bento-sightings__ranks {
-    margin-top: 1rem !important;
-    padding-top: 0.75rem !important;
-    gap: 0.7rem !important;
+    display: flex !important;
   }
 
-  .bento-sightings__rank-list {
-    gap: 0.7rem !important;
+  .bento-season-bars__label,
+  .bento-season__chip,
+  .bento-evidence__label,
+  .bento-sources__line {
+    font-size: 0.8rem !important;
   }
 
-  .bento-sightings__rank {
-    gap: 0.38rem !important;
-  }
-
-  .bento-sightings__bar {
-    height: 0.58rem !important;
-  }
-
-  .bento-card--season-how {
-    padding: 0.8rem 0.9rem !important;
-  }
-
-  .bento-season-how {
-    gap: 0.55rem !important;
-  }
-
-  .bento-season-how__left {
-    flex: 1 1 0 !important;
-    min-width: 0 !important;
-  }
-
-  .bento-season-how__right {
-    flex: 0 0 14.4rem !important;
-    width: 14.4rem !important;
-    padding-left: 0.35rem !important;
-    border: 0 !important;
-    outline: 0 !important;
-    box-shadow: none !important;
-  }
-
-  .bento-season-bars {
-    gap: 0.14rem !important;
-  }
-
-  .bento-season__since {
-    font-size: 0.82rem !important;
-  }
-
-  .bento-evidence {
-    gap: 0.36rem !important;
-  }
-
-  .bento-evidence__row {
-    grid-template-columns: auto 3.7rem minmax(0, 1fr) !important;
-    column-gap: 0.34rem !important;
+  .bento-season__since,
+  .bento-card__kicker--evidence {
+    font-size: 0.9rem !important;
   }
 
   .bento-evidence__pct {
-    text-align: right !important;
+    font-size: 1.05rem !important;
   }
 
-  .bento-card__kicker--evidence {
-    font-size: 0.82rem !important;
-  }
-
-  .bento-evidence__bar {
-    height: 0.9rem !important;
-    border-width: 0.42mm !important;
-    margin-top: 0.5rem !important;
-  }
-
-  .bento-evidence__seg + .bento-evidence__seg {
-    border-left-width: 0.3mm !important;
-  }
-
-  .bento-card--mini.bento-card--species-pattern {
-    --species-pattern-tile: 30px !important;
-  }
-
-  .bento-card--species-pattern .bento-hero__body {
-    --species-pattern-tile: 76px !important;
-  }
-
-  .bento-sources {
-    column-gap: 0.72rem !important;
-    min-height: 0 !important;
-    align-self: stretch !important;
-  }
-
-  .bento-sources__text {
-    gap: 0.08rem !important;
-    min-height: 0 !important;
-    overflow: hidden !important;
-    justify-content: center !important;
-    transform: translateY(-0.34rem) !important;
-  }
-
-  .bento-sources__brand {
-    gap: 0.7rem !important;
+  .bento-season-how__right {
+    width: 13rem !important;
   }
 
   .bento-sources__brand-logo {
-    width: 2.45rem !important;
-    height: 2.45rem !important;
+    width: 2.25rem !important;
+    height: 2.25rem !important;
   }
 
   .bento-sources__brand-name {
-    font-size: 1.45rem !important;
-  }
-
-  .bento-sources__separator {
-    width: min(72%, 11rem) !important;
-    height: 0.18rem !important;
-    margin: 0.7rem 0 0.45rem !important;
-  }
-
-  .bento-sources .bento-card__kicker {
-    margin: 0 !important;
+    font-size: 1.4rem !important;
   }
 
   .bento-sources__logo-link {
-    width: min(100%, 15rem) !important;
-    margin: 0 0 0.12rem !important;
+    width: min(100%, 13rem) !important;
   }
-
-  .bento-sources__qr {
-    min-height: 0 !important;
-    overflow: hidden !important;
-  }
-
-  .bento-sources__qr svg {
-    width: min(88%, 10.8rem) !important;
-    max-height: calc(100% - 0.65rem) !important;
-  }
-
-  .bento-sources .bento-card__kicker {
-    font-size: 0.92rem !important;
-  }
-
-  .bento-sources__line {
-    margin: 0 !important;
-    font-size: 1rem !important;
-    line-height: 1.08 !important;
-    font-weight: 800 !important;
-  }
-
-  /* Lock markers are interaction affordances; suppress in exported PDF. */
-  .bento-card--locked {
-    outline: none !important;
-  }
-
-  /* Filler tiles exist purely for layout; on print, leave them in
-     place but make them visually quieter (they already are at 0.45
-     opacity — keep that). No override needed. */
 }

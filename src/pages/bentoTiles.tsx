@@ -133,34 +133,7 @@ export type CardDef = {
 }
 
 const THEMATIC_PRIMARY_COUNT = 2
-const THEMATIC_CARD_CLASS =
-  'bento-card bento-card--mini bento-card--thematic accent-gold'
-
-const SPECIES_PATTERN_CLASS_BY_KIND = {
-  species: 'bento-pattern--species',
-  mammal: 'bento-pattern--mammal',
-  bird: 'bento-pattern--bird',
-  insect: 'bento-pattern--insect',
-  plant: 'bento-pattern--plant',
-  fungi: 'bento-pattern--fungi',
-  fish: 'bento-pattern--fish',
-} as const
-
-const speciesPatternClass = (sp: Pick<SpeciesCard, 'highlight' | 'taxonLine'>) => {
-  const text = `${sp.highlight ?? ''} ${sp.taxonLine ?? ''}`.toLowerCase()
-  const kind =
-    text.includes('fung') ? 'fungi' :
-    text.includes('bird') || text.includes('aves') ? 'bird' :
-    text.includes('insect') || text.includes('arachnid') || text.includes('arthropod') ? 'insect' :
-    text.includes('fish') || text.includes('actinopterygii') || text.includes('amphibian') ? 'fish' :
-    text.includes('plant') || text.includes('flower') || text.includes('tree') || text.includes('fern') || text.includes('plantae') ? 'plant' :
-    text.includes('mammal') || text.includes('mammalia') ? 'mammal' :
-    undefined
-
-  return kind
-    ? `bento-card--species-pattern ${SPECIES_PATTERN_CLASS_BY_KIND[kind]}`
-    : `bento-card--species-pattern ${SPECIES_PATTERN_CLASS_BY_KIND.species}`
-}
+const THEMATIC_CARD_CLASS = 'bento-card bento-card--mini bento-card--thematic'
 
 function toThematicTileInstance(
   card: {
@@ -168,7 +141,6 @@ function toThematicTileInstance(
     kicker: string
     species: CardBuildCtx['data']['thematicStripCards'][number]['species']
   },
-  index: number,
   language: UiLanguage,
   uiText: UiText,
 ): TileInstance | null {
@@ -192,31 +164,16 @@ function toThematicTileInstance(
     slotId: `thematic-${card.id}`,
     speciesIds: [sp.id],
     className:
-      'bento-card bento-card--mini bento-card--thematic ' +
-      `${index % 2 === 0 ? 'accent-gold' : 'accent-forest'}` +
+      'bento-card bento-card--mini bento-card--thematic' +
       beeBuzzCardClass(sp),
-    render: ({ disableTooltips = false } = {}) => (
-      <>
-        {renderSpeciesImage({
-          src: sp.imageUrl,
-          alt: sp.commonName,
-          className: 'bento-mini__img',
-          uiText,
-        })}
-        {renderBeeChat(sp)}
-        {renderSpeciesInfoButton(sp, {
-          uiText,
-          contextLine: thematicInfoLine(card.id, uiText),
-          disabled: disableTooltips,
-        })}
-        <span className="bento-mini__name">{sp.commonName}</span>
-        <span className="bento-mini__sci">{sp.scientificName}</span>
-        {sp.popularity ? (
-          <span className="bento-mini__count">{sp.popularity.toLocaleString(language)}</span>
-        ) : null}
-        <span className="bento-mini__ribbon">{thematicLabel}</span>
-      </>
-    ),
+    render: ({ disableTooltips = false } = {}) =>
+      renderSpeciesMini(sp, {
+        language,
+        uiText,
+        disableTooltips,
+        status: { label: thematicLabel, tone: 'amber' },
+        contextLine: thematicInfoLine(card.id, uiText),
+      }),
   }
 }
 
@@ -502,6 +459,105 @@ const heroImageSrc = (src: string) => {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
+// Species card body. Every species card (hero, mini, at-risk, signature,
+// thematic, backups) shares one recipe: a photo with the observation count
+// laid over its lower edge, then a row of tinted pills (status first, then
+// kingdom · phylum · class), then the common and scientific name.
+// ───────────────────────────────────────────────────────────────────────────
+
+type PillTone = 'orange' | 'purple' | 'indigo' | 'green' | 'red' | 'amber' | 'neutral'
+
+type SpeciesStatus = { label: string; tone: PillTone }
+
+const TAXON_TONES: PillTone[] = ['orange', 'purple', 'indigo']
+
+const taxonPills = (taxonLine?: string) =>
+  (taxonLine ?? '')
+    .split('·')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, TAXON_TONES.length)
+
+const EYE_ICON = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+)
+
+const renderSpeciesBody = (
+  sp: SpeciesInfoCard,
+  {
+    variant,
+    language,
+    uiText,
+    status,
+    imageSrc = sp.imageUrl,
+  }: {
+    variant: 'mini' | 'hero'
+    language: UiLanguage
+    uiText: UiText
+    status?: SpeciesStatus
+    imageSrc?: string
+  },
+) => {
+  const count = sp.popularity ? sp.popularity.toLocaleString(language) : null
+  const NameTag = variant === 'hero' ? 'h2' : 'span'
+  return (
+    <>
+      <div className={`bento-${variant}__media`}>
+        {renderSpeciesImage({
+          src: imageSrc,
+          alt: sp.commonName,
+          className: `bento-${variant}__img`,
+          uiText,
+        })}
+        {count && (
+          <span className="bento-media__count">
+            {EYE_ICON}
+            {uiText.poster.observations(count, sp.popularity ?? 0)}
+          </span>
+        )}
+      </div>
+      <div className={`bento-${variant}__body`}>
+        <span className="bento-pills">
+          {status && <span className={`bento-pill bento-pill--${status.tone}`}>{status.label}</span>}
+          {taxonPills(sp.taxonLine).map((name, i) => (
+            <span key={name} className={`bento-pill bento-pill--${TAXON_TONES[i]}`}>{name}</span>
+          ))}
+        </span>
+        <NameTag className={`bento-${variant}__name`}>{sp.commonName}</NameTag>
+        <span className={`bento-${variant}__sci`}>{sp.scientificName}</span>
+      </div>
+    </>
+  )
+}
+
+/** A complete 1×1 species card: photo, details tooltip and text. */
+const renderSpeciesMini = (
+  sp: SpeciesInfoCard,
+  {
+    language,
+    uiText,
+    disableTooltips,
+    status,
+    contextLine,
+  }: {
+    language: UiLanguage
+    uiText: UiText
+    disableTooltips: boolean
+    status?: SpeciesStatus
+    contextLine?: string
+  },
+) => (
+  <>
+    {renderSpeciesBody(sp, { variant: 'mini', language, uiText, status })}
+    {renderBeeChat(sp)}
+    {renderSpeciesInfoButton(sp, { uiText, contextLine, disabled: disableTooltips })}
+  </>
+)
+
+// ───────────────────────────────────────────────────────────────────────────
 // Comparison precompute — lookup helpers for the "how this place compares"
 // card. The notebook produces one row per curated city/country; here we
 // resolve the *currently selected* place to its closest matching row.
@@ -618,7 +674,7 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'title',
     size: { w: 2, h: 1 },
-    className: 'bento-card bento-card--title accent-gold',
+    className: 'bento-card bento-card--title',
     build: ({ placeName, latitude, longitude, uiText }) => {
       const hasAlicanteHeart = isAlicantePlace(placeName, latitude, longitude)
 
@@ -652,7 +708,7 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'sightings',
     size: { w: 1, h: 2 },
-    className: 'bento-card bento-card--sightings accent-ink',
+    className: 'bento-card bento-card--sightings',
     build: ({ data, latitude, longitude, countryCode, language, uiText }) => {
       // Show the headline number plus the top 3 kingdoms as compact %
       // chips so users see the *composition* of those sightings, not just
@@ -809,7 +865,7 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'hero',
     size: { w: 2, h: 2 },
-    className: 'bento-card bento-card--hero accent-forest',
+    className: 'bento-card bento-card--hero',
     build: ({ data, language, uiText }) => {
       const hero = data.topSpeciesData[0]
       if (!hero) return []
@@ -818,7 +874,7 @@ export const CARD_DEFS: CardDef[] = [
           id: 'hero',
           slotId: 'hero',
           speciesIds: [hero.id],
-          className: `bento-card bento-card--hero accent-forest ${speciesPatternClass(hero)}${beeBuzzCardClass(hero)}`,
+          className: `bento-card bento-card--hero${beeBuzzCardClass(hero)}`,
           render: ({ disableTooltips = false } = {}) => (
             <>
               {renderSpeciesInfoButton(hero, {
@@ -826,23 +882,13 @@ export const CARD_DEFS: CardDef[] = [
                 className: 'bento-species-info--hero',
                 disabled: disableTooltips,
               })}
-              {renderSpeciesImage({
-                src: heroImageSrc(hero.imageUrl),
-                alt: hero.commonName,
-                className: 'bento-hero__img',
+              {renderSpeciesBody(hero, {
+                variant: 'hero',
+                language,
                 uiText,
+                imageSrc: heroImageSrc(hero.imageUrl),
               })}
               {renderBeeChat(hero)}
-              <div className="bento-hero__body">
-                <h2 className="bento-hero__name">{hero.commonName}</h2>
-                <p className="bento-hero__sci">{hero.scientificName}</p>
-                {hero.taxonLine && <span className="bento-hero__taxon">{hero.taxonLine}</span>}
-                {hero.popularity ? (
-                  <span className="bento-hero__count">
-                    {hero.popularity.toLocaleString(language)}
-                  </span>
-                ) : null}
-              </div>
             </>
           ),
         },
@@ -853,30 +899,19 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'speciesMini',
     size: { w: 1, h: 1 },
-    className: 'bento-card bento-card--mini accent-paper',
+    className: 'bento-card bento-card--mini',
     build: ({ data, language, uiText }) => {
       return data.topSpeciesData.slice(1, 1 + SPECIES_MINI_COUNT).map((sp, idx) => ({
         id: `sp-${sp.id}`,
         slotId: `mini-${idx}`,
         speciesIds: [sp.id],
-        className: `bento-card bento-card--mini accent-paper ${speciesPatternClass(sp)}${beeBuzzCardClass(sp)}`,
-        render: ({ disableTooltips = false } = {}) => (
-          <>
-            {renderSpeciesImage({
-              src: sp.imageUrl,
-              alt: sp.commonName,
-              className: 'bento-mini__img',
-              uiText,
-            })}
-            {renderBeeChat(sp)}
-            {renderSpeciesInfoButton(sp, { uiText, disabled: disableTooltips })}
-            <span className="bento-mini__name">{sp.commonName}</span>
-            <span className="bento-mini__sci">{sp.scientificName}</span>
-            {sp.popularity ? (
-              <span className="bento-mini__count">{sp.popularity.toLocaleString(language)}</span>
-            ) : null}
-          </>
-        ),
+        className: `bento-card bento-card--mini${beeBuzzCardClass(sp)}`,
+        render: ({ disableTooltips = false } = {}) =>
+        renderSpeciesMini(sp, {
+          language,
+          uiText,
+          disableTooltips,
+        }),
       }))
     },
   },
@@ -891,16 +926,14 @@ export const CARD_DEFS: CardDef[] = [
     build: ({ data, language, uiText }) =>
       data.thematicStripCards
         .slice(0, THEMATIC_PRIMARY_COUNT)
-        .map((card, index) =>
-          toThematicTileInstance(card, index, language, uiText),
-        )
+        .map((card) => toThematicTileInstance(card, language, uiText))
         .filter((x): x is NonNullable<typeof x> => x !== null),
   },
 
   {
     type: 'seasonality',
     size: { w: 2, h: 1 },
-    className: 'bento-card bento-card--season-how accent-paper',
+    className: 'bento-card bento-card--season-how',
     build: ({ data, language, uiText }) => {
       const ys = data.yearSummary
       const fmtCount = (n: number) =>
@@ -1044,7 +1077,7 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'atRisk',
     size: { w: 1, h: 1 },
-    className: 'bento-card bento-card--mini bento-card--at-risk accent-paper',
+    className: 'bento-card bento-card--mini bento-card--at-risk',
     build: ({ data, contentSeed, language, uiText }) => {
       // Shuffle the *unfiltered* pool first so the order is deterministic
       // across reloads (only depends on data + seed). We intentionally do
@@ -1065,27 +1098,14 @@ export const CARD_DEFS: CardDef[] = [
         id: `at-risk-${i}`,
         slotId: `at-risk-${i}`,
         speciesIds: [sp.id],
-        className: `bento-card bento-card--mini bento-card--at-risk accent-paper${beeBuzzCardClass(sp)}`,
-        render: ({ disableTooltips = false } = {}) => (
-          <>
-            {renderSpeciesImage({
-              src: sp.imageUrl,
-              alt: sp.commonName,
-              className: 'bento-mini__img',
-              uiText,
-            })}
-            {renderBeeChat(sp)}
-            {renderSpeciesInfoButton(sp, { uiText, disabled: disableTooltips })}
-            <span className="bento-mini__name">{sp.commonName}</span>
-            <span className="bento-mini__sci">{sp.scientificName}</span>
-            {sp.popularity ? (
-              <span className="bento-mini__count">{sp.popularity.toLocaleString(language)}</span>
-            ) : null}
-            <span className="bento-mini__ribbon bento-mini__ribbon--danger">
-              {uiText.poster.atRiskRibbon(sp.iucnCategory)}
-            </span>
-          </>
-        ),
+        className: `bento-card bento-card--mini bento-card--at-risk${beeBuzzCardClass(sp)}`,
+        render: ({ disableTooltips = false } = {}) =>
+        renderSpeciesMini(sp, {
+          language,
+          uiText,
+          disableTooltips,
+          status: { label: uiText.poster.atRiskRibbon(sp.iucnCategory), tone: 'red' },
+        }),
       }))
     },
   },
@@ -1101,8 +1121,7 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'signatureSpecies',
     size: { w: 1, h: 1 },
-    className:
-      'bento-card bento-card--mini bento-card--signature accent-forest',
+    className: 'bento-card bento-card--mini bento-card--signature',
     build: ({ data, placeName, latitude, longitude, contentSeed, language, uiText }) => {
       // Pick deterministically from the seeded shuffle. We intentionally
       // do NOT filter on `imageUrl` here — image resolution is
@@ -1128,27 +1147,14 @@ export const CARD_DEFS: CardDef[] = [
           id: 'signature-species',
           slotId: 'signature-species',
           speciesIds: [sp.id],
-          className: `bento-card bento-card--mini bento-card--signature accent-forest${beeBuzzCardClass(sp)}`,
-          render: ({ disableTooltips = false } = {}) => (
-            <>
-              {renderSpeciesImage({
-                src: sp.imageUrl,
-                alt: sp.commonName,
-                className: 'bento-mini__img',
-                uiText,
-              })}
-              {renderBeeChat(sp)}
-              {renderSpeciesInfoButton(sp, { uiText, disabled: disableTooltips })}
-              <span className="bento-mini__ribbon bento-mini__ribbon--signature">
-                {uiText.poster.signatureRibbon(ratioLabel)}
-              </span>
-              <span className="bento-mini__name">{sp.commonName}</span>
-              <span className="bento-mini__sci">{sp.scientificName}</span>
-              {sp.popularity ? (
-                <span className="bento-mini__count">{sp.popularity.toLocaleString(language)}</span>
-              ) : null}
-            </>
-          ),
+          className: `bento-card bento-card--mini bento-card--signature${beeBuzzCardClass(sp)}`,
+          render: ({ disableTooltips = false } = {}) =>
+        renderSpeciesMini(sp, {
+          language,
+          uiText,
+          disableTooltips,
+          status: { label: uiText.poster.signatureRibbon(ratioLabel), tone: 'green' },
+        }),
         },
       ]
     },
@@ -1157,7 +1163,7 @@ export const CARD_DEFS: CardDef[] = [
   {
     type: 'sources',
     size: { w: 2, h: 1 },
-    className: 'bento-card accent-gold bento-sources',
+    className: 'bento-card bento-sources',
     build: ({ data, language, shareUrl, uiText }) => {
       const brandLogoSrc = `${import.meta.env.BASE_URL}logo.svg`
       const gbifLogoSrc = `${import.meta.env.BASE_URL}gbif-logo.png`
@@ -1290,14 +1296,7 @@ export function buildThematicBackupTiles(
 ): Tile[] {
   return data.thematicStripCards
     .slice(THEMATIC_PRIMARY_COUNT)
-    .map((card, offset) =>
-      toThematicTileInstance(
-        card,
-        THEMATIC_PRIMARY_COUNT + offset,
-        language,
-        uiText,
-      ),
-    )
+    .map((card) => toThematicTileInstance(card, language, uiText))
     .filter((inst): inst is NonNullable<typeof inst> => inst !== null)
     .map((inst) => ({
       id: inst.id,
@@ -1342,24 +1341,13 @@ export function buildSpeciesBackupTiles(
       speciesIds: [sp.id],
       w: 1,
       h: 1,
-      className: `bento-card bento-card--mini accent-paper ${speciesPatternClass(sp)}${beeBuzzCardClass(sp)}`,
-      render: ({ disableTooltips = false } = {}) => (
-        <>
-          {renderSpeciesImage({
-            src: sp.imageUrl,
-            alt: sp.commonName,
-            className: 'bento-mini__img',
-            uiText,
-          })}
-          {renderBeeChat(sp)}
-          {renderSpeciesInfoButton(sp, { uiText, disabled: disableTooltips })}
-          <span className="bento-mini__name">{sp.commonName}</span>
-          <span className="bento-mini__sci">{sp.scientificName}</span>
-          {sp.popularity ? (
-            <span className="bento-mini__count">{sp.popularity.toLocaleString(language)}</span>
-          ) : null}
-        </>
-      ),
+      className: `bento-card bento-card--mini${beeBuzzCardClass(sp)}`,
+      render: ({ disableTooltips = false } = {}) =>
+        renderSpeciesMini(sp, {
+          language,
+          uiText,
+          disableTooltips,
+        }),
     })
   }
 

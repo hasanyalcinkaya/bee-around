@@ -1,389 +1,358 @@
 /* ── Title card ───────────────────────────────────────── */
-/* Padding is removed from the card so the globe can bleed edge-to-edge;
-   the inner text block restores it. */
-.bento-card--title { gap: 0; padding: 0; overflow: hidden; }
+/* The globe sits on the right; a surface-coloured wash from the left keeps
+   the place name readable wherever the sphere reaches behind it. */
+.bento-card--title { gap: 0; padding: 0; }
+
 .bento-title__layout {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: calc(var(--bento-card-radius) - var(--bento-card-border-width));
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-.bento-title__text {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.9rem 1.1rem;
-  /* Anchor to the bottom of the card so the title sits on the strip of
-     gold below the cropped sphere — never overlaps the globe. */
-  margin-top: auto;
-  width: 100%;
-  height: auto;
-}
-.bento-title__globe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;
-}
-/* Gold wash on the bottom so the title (anchored bottom) always sits on a
-   readable gold band, even where the sphere extends behind it. */
+
 .bento-title__layout::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
   background: linear-gradient(
-    180deg,
-    rgb(var(--color-gold) / 0) 0%,
-    rgb(var(--color-gold) / 0) 45%,
-    rgb(var(--color-gold) / 0.6) 65%,
-    rgb(var(--color-gold)) 85%
+    90deg,
+    rgb(var(--color-surface)) 0%,
+    rgb(var(--color-surface) / 0.85) 30%,
+    rgb(var(--color-surface) / 0) 55%
   );
   pointer-events: none;
 }
-.bento-title__alicante-heart {
+
+.bento-title__text {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 1.125rem 1.25rem;
+  margin-top: auto;
+  width: 100%;
+}
+
+.bento-title__globe {
   position: absolute;
-  left: -0.52rem;
-  top: -0.38rem;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  line-height: 1;
-  color: rgb(var(--color-accent));
-  -webkit-text-stroke: 0.06em rgb(var(--color-ink));
-  paint-order: stroke fill;
-  text-shadow: 1px 1px 0 rgb(var(--color-paper));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
   pointer-events: none;
 }
-.bento-title__globe .globe__ocean {
-  /* Deep ink ocean — gives strong contrast against gold land. */
-  fill: rgb(var(--color-ink));
-  opacity: 0.78;
-}
-.bento-title__globe .globe__land {
-  /* Land in paper cream so continents read as the lighter shapes. */
-  fill: rgb(var(--color-paper));
-  opacity: 0.95;
-}
+
+.bento-title__globe .globe__ocean { fill: rgb(var(--pill-indigo-bg)); }
+.bento-title__globe .globe__land { fill: rgb(var(--pill-indigo-fg) / 0.22); }
 .bento-title__globe .globe__graticule {
-  stroke: rgb(var(--color-paper));
-  stroke-width: 0.6;
-  stroke-opacity: 0.25;
+  stroke: rgb(var(--pill-indigo-fg));
+  stroke-width: 0.5;
+  stroke-opacity: 0.14;
 }
 .bento-title__globe .globe__outline {
-  stroke: rgb(var(--color-ink));
-  stroke-width: 1.4;
-  stroke-opacity: 0.95;
+  stroke: rgb(var(--color-line));
+  stroke-width: 1;
 }
 .bento-title__globe .globe__marker-ring {
-  fill: rgb(var(--color-gold));
-  stroke: rgb(var(--color-ink));
-  stroke-width: 3;
+  fill: rgb(var(--pill-indigo-fg));
+  stroke: rgb(var(--color-surface));
+  stroke-width: 2.5;
 }
-.bento-title__globe .globe__marker-dot {
-  fill: rgb(var(--color-paper));
+.bento-title__globe .globe__marker-dot { fill: rgb(var(--color-surface)); }
+
+.bento-title__alicante-heart {
+  position: absolute;
+  left: -0.75rem;
+  top: -0.25rem;
+  z-index: 1;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: rgb(var(--pill-red-fg));
+  pointer-events: none;
 }
+
+/* The subtitle comes after the name in the markup (it reads as one heading)
+   but sits above it as a pill. */
 .bento-title {
   position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.625rem;
   margin: 0;
-  line-height: 0.9;
   max-width: 100%;
   min-width: 0;
 }
+
 .bento-title__place {
   display: block;
-  font-family: var(--font-display);
-  font-size: var(--title-fit-font-size, clamp(1.2rem, 4.25vw, 3.15rem));
-  line-height: 0.88;
-  text-transform: uppercase;
-  letter-spacing: 0;
+  font-size: var(--title-fit-font-size, clamp(1.5rem, 3.4vw, 2.625rem));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
   color: rgb(var(--color-ink));
-  -webkit-text-stroke: 0.03em rgb(var(--color-paper));
-  paint-order: stroke fill;
-  text-shadow: 0.055em 0.055em 0 rgb(var(--color-paper));
   max-width: 100%;
-  overflow: visible;
-  overflow-wrap: normal;
   white-space: nowrap;
-  word-break: keep-all;
-}
-.bento-title__sub {
-  display: inline-block;
-  width: fit-content;
-  font-family: var(--font-display);
-  font-size: clamp(0.58rem, 1.05vw, 0.82rem);
-  letter-spacing: 0.11em;
-  line-height: 1.15;
-  text-transform: uppercase;
-  color: rgb(var(--color-ink));
-  background: rgb(var(--color-paper));
-  border: 1.5px solid rgb(var(--color-ink));
-  border-radius: 5px;
-  padding: 0.1rem 0.3rem;
-  box-shadow: 1.5px 1.5px 0 0 rgb(var(--color-ink));
-  margin-top: 0.32rem;
-  max-width: 100%;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  word-break: normal;
 }
 
-/* ── Place picker ─────────────────────────────────────── */
-.bento-select {
-  appearance: none;
-  border: 2px solid rgb(var(--color-ink));
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  background: rgb(var(--color-surface));
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  width: 100%;
-}
-.bento-checkbox {
+.bento-title__sub {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgb(var(--color-ink));
-  margin-top: 0.2rem;
+  height: 1.375rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--pill-indigo-bg));
+  color: rgb(var(--pill-indigo-fg));
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
 }
 
-/* ── Hero species ─────────────────────────────────────── */
-.bento-card--hero {
+/* ── Species cards (hero 2×2 and mini 1×1) ────────────── */
+/* Shared recipe: a photo that takes the remaining height, the observation
+   count on a dark wash along its lower edge, then pills, name and
+   scientific name. */
+.bento-card--hero,
+.bento-card--mini {
   padding: 0;
-  flex-direction: column;
   gap: 0;
 }
-/* Species pattern. Each motif file is a square tile with the motif centred
-   at the same size. `repeat: round` fits a whole number of tiles into the
-   panel (stretching the tile grid slightly, never the motif, which keeps
-   its aspect ratio), so motifs are never clipped and the spacing is even
-   between motifs and at every edge, at any card size. Themes change only
-   colours, through --species-pattern-wash and the panel background. */
-.bento-card--species-pattern {
-  --species-pattern-tile: 30px;
-  --species-pattern-wash: linear-gradient(
-    rgb(var(--color-surface-soft) / 0.94),
-    rgb(var(--color-surface-soft) / 0.94)
-  );
-  background-color: rgb(var(--color-surface-soft));
-}
-.bento-card--species-pattern .bento-hero__body::before,
-.bento-card--mini.bento-card--species-pattern::before {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  background-image: var(--species-pattern-wash), var(--species-pattern);
-  background-size: auto, var(--species-pattern-tile) var(--species-pattern-tile);
-  background-repeat: no-repeat, round;
-}
-.bento-pattern--mammal { --species-pattern: url('/patterns/pattern-mammal.svg'); }
-.bento-pattern--bird { --species-pattern: url('/patterns/pattern-bird.svg'); }
-.bento-pattern--insect { --species-pattern: url('/patterns/pattern-insect.svg'); }
-.bento-pattern--plant { --species-pattern: url('/patterns/pattern-plant.svg'); }
-.bento-pattern--fungi { --species-pattern: url('/patterns/pattern-fungi.svg'); }
-.bento-pattern--fish { --species-pattern: url('/patterns/pattern-fish.svg'); }
-.bento-pattern--species { --species-pattern: url('/patterns/species_pattern.svg'); }
 
-.bento-hero__img {
-  --species-placeholder-icon-size: min(38%, 8.5rem);
-  width: 100%;
+.bento-hero__media,
+.bento-mini__media {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  border-radius:
-    calc(var(--bento-card-radius) - var(--bento-card-border-width))
-    calc(var(--bento-card-radius) - var(--bento-card-border-width))
-    0
-    0;
-  object-fit: cover;
-  object-position: center;
+  overflow: hidden;
   background: rgb(var(--color-surface-soft-alt));
 }
-.bento-hero__body {
-  padding: 0.7rem 0.9rem 0.85rem;
+
+.bento-hero__media::after,
+.bento-mini__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.7) 100%);
+  pointer-events: none;
+}
+
+.bento-hero__img,
+.bento-mini__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.bento-media__count {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.625rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bento-media__count svg {
+  flex: 0 0 auto;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.bento-hero__body,
+.bento-mini__body {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  border-top: 2.5px solid rgb(var(--color-ink));
-  background: rgb(var(--color-surface-soft));
-}
-.bento-card--species-pattern .bento-hero__body {
-  --species-pattern-tile: 62px;
-  position: relative;
-  isolation: isolate;
-}
-.bento-card--species-pattern .bento-hero__body::before {
-  inset: 0;
-  z-index: -1;
-}
-.bento-hero__name {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  line-height: 1;
-  margin: 0.1rem 0 0;
-  color: rgb(var(--color-ink));
-}
-.bento-hero__sci {
-  font-style: italic;
-  font-size: 0.85rem;
-  color: rgb(var(--color-ink-soft));
-  margin: 0;
-}
-.bento-hero__taxon {
-  font-size: 0.65rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: rgb(var(--color-ink-soft));
-}
-.bento-hero__count {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgb(var(--color-ink));
-  margin-top: 0.15rem;
+  min-width: 0;
 }
 
-/* ── Mini species card (1×1) ──────────────────────────── */
-/* Every 1×1 mini card shares the same vertical recipe:
-     1. a fixed-ratio image (--bento-mini-img-ratio, 3/2 on desktop) anchored to the top
-     2. text rows below that flex to fill whatever remains
-   Pinning the image with aspect-ratio (instead of flex:1) means the
-   picture stays the same size whether the card has 2 or 3 text rows
-   below it. Used by speciesMini, thematicStrip, atRisk. */
-.bento-card--mini {
-  /* Photo width / height. The pattern panel starts where the photo ends. */
-  --bento-mini-img-ratio: 1.5;
-  padding: 0;
-  gap: 0;
+.bento-mini__body {
+  padding: 0.625rem 0.75rem 0.75rem;
 }
-.bento-card--mini.bento-card--species-pattern {
-  container-type: inline-size;
+
+.bento-mini__body .bento-pills {
+  margin-bottom: 0.5rem;
 }
-.bento-card--mini.bento-card--species-pattern::before {
-  /* The photo spans the card's full width (100cqw) at this ratio. */
-  inset: calc(100cqw / var(--bento-mini-img-ratio)) 0 0;
-  z-index: 0;
+
+.bento-mini__body .bento-pill {
+  height: 1.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.6875rem;
 }
-.bento-mini__img {
-  --species-placeholder-icon-size: min(48%, 4.9rem);
-  width: 100%;
-  aspect-ratio: var(--bento-mini-img-ratio, 1.5);
-  flex: 0 0 auto;
-  border-radius:
-    calc(var(--bento-card-radius) - var(--bento-card-border-width))
-    calc(var(--bento-card-radius) - var(--bento-card-border-width))
-    0
-    0;
-  object-fit: cover;
-  object-position: center;
-  background: rgb(var(--color-surface-soft-alt));
-}
-.bento-card--mini > .bento-mini__name,
-.bento-card--mini > .bento-mini__sci,
-.bento-card--mini > .bento-mini__count,
-.bento-card--mini > .bento-mini__status {
-  position: relative;
-  z-index: 1;
-  padding-left: 0.55rem;
-  padding-right: 0.55rem;
-}
+
 .bento-mini__name {
   display: block;
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  line-height: 1.15;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   color: rgb(var(--color-ink));
-  margin-top: 0.4rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  flex-shrink: 0;
 }
+
 .bento-mini__sci {
   display: block;
-  font-style: italic;
-  font-size: 0.65rem;
-  line-height: 1.2;
-  color: rgb(var(--color-ink-soft));
-  margin-top: 0.1rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.bento-mini__count,
-.bento-mini__status {
-  display: block;
-  font-size: 0.65rem;
-  font-weight: 700;
-  margin-top: 0.15rem;
-  margin-bottom: 0.45rem;
-  flex-shrink: 0;
-}
-.bento-mini__count { color: rgb(var(--color-ink)); }
-
-/* At-risk mini variant: red border accent + IUCN badge over the photo. */
-.bento-card--at-risk { position: relative; }
-.bento-card--at-risk .bento-mini__img {
-  border-bottom: 3px solid rgb(var(--color-accent));
-}
-.bento-mini__badge {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  font-family: var(--font-display);
-  font-size: 0.6rem;
-  letter-spacing: 0.06em;
-  background: rgb(var(--color-accent));
-  color: rgb(var(--color-on-dark));
-  border: 1.5px solid rgb(var(--color-ink));
-  border-radius: 6px;
-  padding: 0.1rem 0.4rem;
-  z-index: 1;
-}
-
-/* ── 1×1 mini card consistency note ─────────────────────
-   Image sizing is enforced via aspect-ratio on .bento-mini__img above
-   (3/2). Do not re-introduce flex:1 here — that would re-couple the
-   image height to the number of text rows below. */
-
-/* Small ribbon pinned to the bottom-right of mini cards. */
-.bento-mini__ribbon {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  width: max-content;
-  max-width: calc(100% - 12px);
-  font-family: var(--font-display);
-  font-size: 0.6rem;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  background: rgb(var(--color-ink));
-  color: rgb(var(--color-on-dark));
-  border: 1.5px solid rgb(var(--color-ink));
-  border-radius: 6px;
-  padding: 0.12rem 0.42rem;
-  line-height: 1.2;
-  z-index: 5;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgb(var(--color-muted));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bento-mini__ribbon--danger {
-  background: rgb(var(--color-accent));
-}
-.bento-mini__ribbon--signature {
-  background: rgb(var(--color-forest));
+
+.bento-hero__body {
+  padding: 1rem 1.25rem 1.125rem;
 }
 
+.bento-hero__body .bento-pills {
+  margin-bottom: 0.875rem;
+}
+
+.bento-hero__name {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: rgb(var(--color-ink));
+}
+
+.bento-hero__sci {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgb(var(--color-muted));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bento-hero__media .bento-media__count {
+  left: 1.25rem;
+  bottom: 0.875rem;
+  font-size: 1rem;
+  gap: 0.5rem;
+}
+
+@media (min-width: 1500px) and (min-height: 850px) {
+  .bento-mini__body {
+    padding: 0.75rem 0.875rem 0.875rem;
+  }
+
+  .bento-mini__name {
+    font-size: 1.0625rem;
+  }
+
+  .bento-mini__sci {
+    font-size: 0.8125rem;
+  }
+
+  .bento-mini__body .bento-pill {
+    height: 1.375rem;
+    font-size: 0.75rem;
+  }
+
+  .bento-media__count {
+    font-size: 0.875rem;
+  }
+
+  .bento-title__text {
+    padding: 1.375rem 1.5rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .bento-mini__body {
+    padding: 0.5rem 0.625rem 0.625rem;
+  }
+
+  .bento-mini__body .bento-pills {
+    margin-bottom: 0.375rem;
+  }
+
+  .bento-mini__name {
+    font-size: 0.8125rem;
+  }
+
+  .bento-mini__sci {
+    font-size: 0.6875rem;
+  }
+
+  .bento-media__count {
+    left: 0.625rem;
+    bottom: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .bento-hero__body {
+    padding: 0.75rem 1rem 0.875rem;
+  }
+
+  .bento-title__text {
+    padding: 0.875rem 1rem;
+  }
+
+  .bento-title {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 900px) {
+  /* At the cramped six-column width only the most specific pill fits. */
+  .bento-mini__body .bento-pill:not(:first-child) {
+    display: none;
+  }
+
+  .bento-hero__sci {
+    font-size: 0.8125rem;
+  }
+
+  .bento-title__sub {
+    height: 1.25rem;
+    font-size: 0.6875rem;
+  }
+}
+
+/* Below 720px rows size to their content, so the photo needs its own
+   height instead of taking what the square cell leaves. */
+@media screen and (max-width: 720px) {
+  .bento-mini__media {
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .bento-hero__media {
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .bento-mini__body .bento-pill:not(:first-child) {
+    display: inline-flex;
+  }
+}
+
+/* ── Bee easter egg ───────────────────────────────────── */
 .bento-card--bee-buzz {
   animation: bee-card-buzz 560ms linear infinite;
   transform-origin: center;
@@ -391,42 +360,15 @@
 }
 
 @keyframes bee-card-buzz {
-  0%, 100% {
-    translate: 0 0;
-    rotate: 0deg;
-  }
-  10% {
-    translate: -1px 0.5px;
-    rotate: -0.28deg;
-  }
-  20% {
-    translate: 1.25px -0.75px;
-    rotate: 0.32deg;
-  }
-  30% {
-    translate: -0.75px -1px;
-    rotate: -0.22deg;
-  }
-  42% {
-    translate: 1.5px 0.5px;
-    rotate: 0.36deg;
-  }
-  54% {
-    translate: -1.25px 0.85px;
-    rotate: -0.3deg;
-  }
-  66% {
-    translate: 0.9px -0.9px;
-    rotate: 0.24deg;
-  }
-  78% {
-    translate: -1.4px -0.25px;
-    rotate: -0.34deg;
-  }
-  90% {
-    translate: 0.7px 0.9px;
-    rotate: 0.18deg;
-  }
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  10% { translate: -1px 0.5px; rotate: -0.28deg; }
+  20% { translate: 1.25px -0.75px; rotate: 0.32deg; }
+  30% { translate: -0.75px -1px; rotate: -0.22deg; }
+  42% { translate: 1.5px 0.5px; rotate: 0.36deg; }
+  54% { translate: -1.25px 0.85px; rotate: -0.3deg; }
+  66% { translate: 0.9px -0.9px; rotate: 0.24deg; }
+  78% { translate: -1.4px -0.25px; rotate: -0.34deg; }
+  90% { translate: 0.7px 0.9px; rotate: 0.18deg; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -447,160 +389,32 @@
   }
 }
 
-@media (min-width: 1500px) and (min-height: 850px) {
-  .bento-title__text {
-    gap: 0.24rem;
-    padding: 1rem 1.2rem;
-  }
-
-  .bento-title__sub {
-    font-size: clamp(0.68rem, 0.72vw, 0.92rem);
-    padding: 0.12rem 0.34rem;
-  }
-
-  .bento-hero__body {
-    padding: 0.82rem 1rem 0.98rem;
-    gap: 0.24rem;
-  }
-
-  .bento-hero__name {
-    font-size: 1.58rem;
-  }
-
-  .bento-hero__sci {
-    font-size: 0.94rem;
-  }
-
-  .bento-hero__taxon {
-    font-size: 0.72rem;
-  }
-
-  .bento-hero__count {
-    font-size: 0.84rem;
-  }
-
-  .bento-card--mini > .bento-mini__name,
-  .bento-card--mini > .bento-mini__sci,
-  .bento-card--mini > .bento-mini__count,
-  .bento-card--mini > .bento-mini__status {
-    padding-left: 0.64rem;
-    padding-right: 0.64rem;
-  }
-
-  .bento-mini__name {
-    font-size: 0.88rem;
-    margin-top: 0.46rem;
-  }
-
-  .bento-mini__sci {
-    font-size: 0.72rem;
-  }
-
-  .bento-mini__count,
-  .bento-mini__status {
-    font-size: 0.72rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .bento-mini__badge,
-  .bento-mini__ribbon {
-    font-size: 0.66rem;
-  }
-
-  .bento-species-info__panel {
-    font-size: 0.72rem;
-    min-width: 12rem;
-    max-width: min(18rem, 78vw);
-  }
-
-  .bento-species-info__name {
-    font-size: 0.98rem;
-  }
+.bento-bee-chat {
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 2;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--pill-amber-bg));
+  color: rgb(var(--pill-amber-fg));
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  white-space: nowrap;
 }
 
-@media (max-width: 1100px) {
-  .bento-mini__ribbon {
-    display: none;
-  }
+.bento-card--bee-buzz:hover .bento-bee-chat,
+.bento-card--bee-buzz:focus-within .bento-bee-chat {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-@media (max-width: 900px) {
-  .bento-title__text {
-    padding: 0.7rem 0.85rem;
-  }
-
-  .bento-title__place {
-    font-size: clamp(1.35rem, 5.4vw, 2.35rem);
-    letter-spacing: 0;
-  }
-
-  .bento-title__sub {
-    font-size: clamp(0.5rem, 1.35vw, 0.66rem);
-    letter-spacing: 0.08em;
-    margin-top: 0.2rem;
-    padding: 0.08rem 0.24rem;
-  }
-
-  .bento-hero__body {
-    padding: 0.58rem 0.72rem 0.7rem;
-    gap: 0.15rem;
-  }
-
-  .bento-hero__name {
-    font-size: clamp(1.15rem, 2.9vw, 1.32rem);
-    line-height: 0.98;
-  }
-
-  .bento-hero__sci {
-    font-size: 0.75rem;
-    line-height: 1.18;
-  }
-
-  .bento-hero__taxon {
-    font-size: 0.58rem;
-  }
-
-  .bento-card--mini {
-    --bento-mini-img-ratio: 1.18;
-  }
-
-  .bento-card--mini.bento-card--species-pattern {
-    --species-pattern-tile: 26px;
-  }
-
-  .bento-card--mini > .bento-mini__name,
-  .bento-card--mini > .bento-mini__sci,
-  .bento-card--mini > .bento-mini__count,
-  .bento-card--mini > .bento-mini__status {
-    padding-left: 0.42rem;
-    padding-right: 0.42rem;
-  }
-
-  .bento-mini__name {
-    font-size: 0.68rem;
-    margin-top: 0.34rem;
-  }
-
-  .bento-mini__sci {
-    font-size: 0.58rem;
-  }
-
-  .bento-mini__count,
-  .bento-mini__status {
-    font-size: 0.58rem;
-    margin-bottom: 0.35rem;
-  }
-
-  .bento-mini__badge,
-  .bento-mini__ribbon {
-    font-size: 0.48rem;
-    border-width: 1px;
-    border-radius: 5px;
-  }
-}
-
-/* Species info hover/focus control. Replaces the old visible image-source
-   badge while keeping the same photo source + credit text inside the panel. */
+/* ── Species details popover ──────────────────────────── */
 .bento-card:has(.bento-species-info):hover {
   z-index: 20;
 }
@@ -617,37 +431,40 @@
   pointer-events: none;
 }
 
+.bento-species-info__panel,
+.bento-sources-info__panel {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  border: 1px solid rgb(var(--color-line));
+  border-radius: 12px;
+  background: rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
+  box-shadow: var(--shadow-pop);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+}
+
 .bento-species-info__panel {
   position: absolute;
   top: auto;
-  bottom: calc(100% + 0.42rem);
+  bottom: calc(100% + 0.5rem);
   left: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.26rem;
-  width: max-content;
-  min-width: 10.75rem;
-  max-width: min(16.5rem, 78vw);
-  padding: 0.66rem 0.72rem 0.7rem;
-  border: 2px solid rgb(var(--color-ink));
-  border-radius: 8px;
-  background: rgb(var(--color-surface-soft) / 0.98);
-  color: rgb(var(--color-ink));
-  box-shadow: 3px 3px 0 0 rgb(var(--color-ink));
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  letter-spacing: 0;
-  line-height: 1.32;
-  text-transform: none;
-  white-space: normal;
+  gap: 0.25rem;
+  min-width: 12rem;
+  max-width: min(17rem, 78vw);
+  padding: 0.875rem 1rem;
   opacity: 0;
   pointer-events: none;
   transform: translateY(-3px);
-  transition: opacity 80ms ease, transform 80ms ease;
+  transition: opacity 100ms ease, transform 100ms ease;
 }
 
 .bento-card--top-row .bento-species-info__panel {
-  top: calc(100% + 0.42rem);
+  top: calc(100% + 0.5rem);
   bottom: auto;
   transform: translateY(3px);
 }
@@ -658,13 +475,9 @@
   transform: translateY(0);
 }
 
-.bento-species-info--hero {
-  inset: 0;
-}
-
 .bento-species-info--hero .bento-species-info__panel {
   left: 10px;
-  max-width: 18rem;
+  max-width: 19rem;
 }
 
 /* Touch screens: nothing hovers, so a small "i" shows that the card opens
@@ -673,22 +486,19 @@
   .bento-species-info::after {
     content: "i";
     position: absolute;
-    top: 6px;
-    left: 6px;
+    top: 8px;
+    left: 8px;
     width: 22px;
     height: 22px;
     display: grid;
     place-items: center;
-    border: 1.5px solid rgb(var(--color-ink) / 0.45);
+    border: 1px solid rgb(var(--color-line));
     border-radius: 999px;
-    background: rgb(var(--color-surface) / 0.78);
+    background: rgb(var(--color-surface) / 0.88);
     color: rgb(var(--color-ink));
-    font-family: Georgia, serif;
-    font-size: 0.8rem;
-    font-style: italic;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     line-height: 1;
-    opacity: 0.8;
     pointer-events: none;
   }
 
@@ -709,102 +519,50 @@
   transform: translateY(0);
 }
 
-.bento-bee-chat {
-  position: absolute;
-  top: 0.58rem;
-  left: 0.58rem;
-  z-index: 2;
-  max-width: calc(100% - 1.35rem);
-  padding: 0.24rem 0.5rem 0.2rem;
-  border: 1.5px solid rgb(var(--color-ink));
-  border-radius: 8px;
-  background: rgb(var(--color-gold));
-  color: rgb(var(--color-ink));
-  box-shadow: 2px 2px 0 0 rgb(var(--color-ink));
-  font-family: var(--font-display);
-  font-size: 0.64rem;
-  letter-spacing: 0;
-  line-height: 1;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-4px) rotate(-2deg);
-  transition: opacity 120ms ease, transform 120ms ease;
-  text-transform: lowercase;
-  white-space: nowrap;
-}
-
-.bento-bee-chat::after {
-  content: "";
-  position: absolute;
-  left: 0.62rem;
-  bottom: -0.3rem;
-  width: 0.46rem;
-  height: 0.46rem;
-  border-right: 1.5px solid rgb(var(--color-ink));
-  border-bottom: 1.5px solid rgb(var(--color-ink));
-  background: rgb(var(--color-gold));
-  transform: rotate(45deg);
-}
-
-.bento-card--bee-buzz:hover .bento-bee-chat,
-.bento-card--bee-buzz:focus-within .bento-bee-chat {
-  opacity: 1;
-  transform: translateY(0) rotate(-2deg);
-}
-
 .bento-species-info__name {
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  line-height: 1.05;
-  color: rgb(var(--color-ink));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .bento-species-info__sci {
-  font-style: italic;
-  color: rgb(var(--color-ink-soft));
+  color: rgb(var(--color-muted));
+  font-weight: 500;
 }
 
 .bento-species-info__line {
-  font-weight: 700;
-  color: rgb(var(--color-ink));
+  color: rgb(var(--color-ink-soft));
 }
 
 .bento-species-info__photo {
-  margin-top: 0.18rem;
-  padding-top: 0.36rem;
-  border-top: 1px solid rgb(var(--color-ink) / 0.16);
-  color: rgb(var(--color-ink-soft));
-  font-size: 0.58rem;
-  line-height: 1.22;
+  margin-top: 0.375rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(var(--color-line-soft));
+  color: rgb(var(--color-muted));
+  font-size: 0.6875rem;
+  line-height: 1.35;
 }
 
-.bento-species-info__taxon-link {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.18rem;
-  width: max-content;
-  max-width: 100%;
-  margin-top: 0.12rem;
-  color: rgb(var(--color-ink));
-  font-size: 0.62rem;
-  font-weight: 900;
-  text-decoration: none;
-}
-
+.bento-species-info__taxon-link,
 .bento-species-info__photo a {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.18rem;
-  color: rgb(var(--color-ink));
-  font-weight: 800;
+  gap: 0.25rem;
+  max-width: 100%;
+  color: rgb(var(--pill-indigo-fg));
+  font-weight: 500;
   text-decoration: none;
+}
+
+.bento-species-info__taxon-link {
+  width: max-content;
+  margin-top: 0.25rem;
 }
 
 .bento-species-info__external {
   color: currentColor;
-  font-family: var(--font-sans);
-  font-size: 0.82em;
-  font-weight: 900;
+  font-size: 0.85em;
   line-height: 1;
 }
 
@@ -813,7 +571,6 @@
 .bento-species-info__photo a:hover,
 .bento-species-info__photo a:focus-visible {
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
   text-underline-offset: 0.16em;
 }
 
@@ -825,6 +582,7 @@
     animation: bento-photo-in 220ms ease-out;
   }
 }
+
 @keyframes bento-photo-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -833,25 +591,8 @@
 /* Missing-image placeholder used when no source resolves. */
 .bento-img-placeholder {
   display: block;
-  border-top: 1.5px dashed rgb(var(--color-ink) / 0.35);
-  border-bottom: 1.5px dashed rgb(var(--color-ink) / 0.35);
   background:
-    linear-gradient(135deg, rgb(var(--color-overlay-light) / 0.42), rgb(var(--color-overlay-light) / 0.12)),
-    var(--species-pattern, url('/patterns/species_pattern.svg')),
-    rgb(var(--color-surface-soft-alt-3));
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: auto, var(--species-placeholder-icon-size, min(46%, 6rem)), auto;
-}
-
-/* Ribbons carry real content — conservation status, seasonality, signature
-   ratio — so they should not vanish on the devices most visitors use. They are
-   hidden at ≤1100px because each mini card was only ~137px wide there; the
-   re-packed 2–3 column layout below 720px gives them room again. */
-@media screen and (max-width: 720px) {
-  /* `block` is what the base rule already computes to: the element is inline
-     but absolutely positioned, which blockifies it. */
-  .bento-mini__ribbon {
-    display: block;
-  }
+    url('/patterns/species_pattern.svg') center / min(38%, 5rem) no-repeat,
+    rgb(var(--color-surface-soft-alt-2));
+  opacity: 0.9;
 }

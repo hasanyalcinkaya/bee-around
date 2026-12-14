@@ -58,7 +58,7 @@ export type UiText = {
     percentile: (rank: number) => string
     percentileAria: (label: string, rank: number) => string
     mostObservedSpecies: string
-    observations: (count: string) => string
+    observations: (count: string, n: number) => string
     imageUnavailable: string
     imageUnavailableAria: (alt: string) => string
     speciesDetailsAria: (name: string) => string
@@ -160,7 +160,7 @@ const englishText: UiText = {
     percentile: (rank) => `Above ${rank}%`,
     percentileAria: (label, rank) => `${label} is above ${rank}% of similar places`,
     mostObservedSpecies: 'Most observed species',
-    observations: (count) => `${count} observations`,
+    observations: (count, n) => `${count} ${n === 1 ? 'observation' : 'observations'}`,
     imageUnavailable: 'Image unavailable',
     imageUnavailableAria: (alt) => `${alt} image unavailable`,
     speciesDetailsAria: (name) => `${name} details`,
@@ -262,7 +262,7 @@ const frenchText: UiText = {
     percentile: (rank) => `Au-dessus ${rank}%`,
     percentileAria: (label, rank) => `${label} est au-dessus de ${rank}% des lieux similaires`,
     mostObservedSpecies: 'Espèce la plus observée',
-    observations: (count) => `${count} observations`,
+    observations: (count, n) => `${count} ${n <= 1 ? 'observation' : 'observations'}`,
     imageUnavailable: 'Image indisponible',
     imageUnavailableAria: (alt) => `Image indisponible pour ${alt}`,
     speciesDetailsAria: (name) => `Détails de ${name}`,
@@ -364,7 +364,7 @@ const spanishText: UiText = {
     percentile: (rank) => `Por encima ${rank}%`,
     percentileAria: (label, rank) => `${label} está por encima del ${rank}% de lugares similares`,
     mostObservedSpecies: 'Especie más observada',
-    observations: (count) => `${count} observaciones`,
+    observations: (count, n) => `${count} ${n === 1 ? 'observación' : 'observaciones'}`,
     imageUnavailable: 'Imagen no disponible',
     imageUnavailableAria: (alt) => `Imagen de ${alt} no disponible`,
     speciesDetailsAria: (name) => `Detalles de ${name}`,
@@ -568,7 +568,7 @@ const germanText: UiText = {
     percentile: (rank) => `Über ${rank}%`,
     percentileAria: (label, rank) => `${label} liegt über ${rank}% vergleichbarer Orte`,
     mostObservedSpecies: 'Am häufigsten beobachtete Art',
-    observations: (count) => `${count} Beobachtungen`,
+    observations: (count, n) => `${count} ${n === 1 ? 'Beobachtung' : 'Beobachtungen'}`,
     imageUnavailable: 'Bild nicht verfügbar',
     imageUnavailableAria: (alt) => `${alt}: Bild nicht verfügbar`,
     speciesDetailsAria: (name) => `Details zu ${name}`,
@@ -670,7 +670,7 @@ const italianText: UiText = {
     percentile: (rank) => `Sopra ${rank}%`,
     percentileAria: (label, rank) => `${label} è sopra il ${rank}% dei luoghi simili`,
     mostObservedSpecies: 'Specie più osservata',
-    observations: (count) => `${count} osservazioni`,
+    observations: (count, n) => `${count} ${n === 1 ? 'osservazione' : 'osservazioni'}`,
     imageUnavailable: 'Immagine non disponibile',
     imageUnavailableAria: (alt) => `Immagine di ${alt} non disponibile`,
     speciesDetailsAria: (name) => `Dettagli di ${name}`,
@@ -772,7 +772,7 @@ const portugueseText: UiText = {
     percentile: (rank) => `Acima ${rank}%`,
     percentileAria: (label, rank) => `${label} está acima de ${rank}% de lugares semelhantes`,
     mostObservedSpecies: 'Espécie mais observada',
-    observations: (count) => `${count} observações`,
+    observations: (count, n) => `${count} ${n === 1 ? 'observação' : 'observações'}`,
     imageUnavailable: 'Imagem indisponível',
     imageUnavailableAria: (alt) => `Imagem de ${alt} indisponível`,
     speciesDetailsAria: (name) => `Detalhes de ${name}`,

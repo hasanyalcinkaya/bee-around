@@ -742,25 +742,29 @@ function AboutPage({ onBack, language }: Props) {
           </section>
 
           <div className="about-team-cards" aria-label={text.teamAria}>
-            <article
-              className="about-developer-card bento-card bento-card--mini accent-paper"
-              aria-label={text.developerCardAria}
-            >
-              <img className="bento-mini__img about-developer-card__empty-image" src={developerImageSrc} alt="Enes Dikmen" />
-              <span className="bento-mini__name">Enes Dikmen</span>
-              <span className="bento-mini__sci">Homo sapiens</span>
-              <span className="bento-mini__count">1</span>
-              <span className="bento-mini__ribbon">{text.developer}</span>
+            <article className="about-developer-card bento-card bento-card--mini" aria-label={text.developerCardAria}>
+              <div className="bento-mini__media">
+                <img className="bento-mini__img" src={developerImageSrc} alt="Enes Dikmen" />
+              </div>
+              <div className="bento-mini__body">
+                <span className="bento-pills">
+                  <span className="bento-pill bento-pill--indigo">{text.developer}</span>
+                </span>
+                <span className="bento-mini__name">Enes Dikmen</span>
+                <span className="bento-mini__sci">Homo sapiens</span>
+              </div>
             </article>
-            <article
-              className="about-developer-card bento-card bento-card--mini accent-paper"
-              aria-label={text.designerCardAria}
-            >
-              <img className="bento-mini__img about-developer-card__empty-image" src={designerImageSrc} alt="Hasan Yalçınkaya" />
-              <span className="bento-mini__name">Hasan Yalçınkaya</span>
-              <span className="bento-mini__sci">Homo sapiens</span>
-              <span className="bento-mini__count">1</span>
-              <span className="bento-mini__ribbon">{text.designer}</span>
+            <article className="about-developer-card bento-card bento-card--mini" aria-label={text.designerCardAria}>
+              <div className="bento-mini__media">
+                <img className="bento-mini__img" src={designerImageSrc} alt="Hasan Yalçınkaya" />
+              </div>
+              <div className="bento-mini__body">
+                <span className="bento-pills">
+                  <span className="bento-pill bento-pill--indigo">{text.designer}</span>
+                </span>
+                <span className="bento-mini__name">Hasan Yalçınkaya</span>
+                <span className="bento-mini__sci">Homo sapiens</span>
+              </div>
             </article>
           </div>
         </section>

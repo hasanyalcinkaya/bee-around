@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import BentoPoster from './pages/BentoPoster'
 import AboutPage from './pages/AboutPage'
-import { places } from './data/lensFallbacks'
 import {
   getUiText,
   normalizeUiLanguage,
@@ -15,64 +14,23 @@ import {
   readThemeFromLocation,
 } from './lib/shareToken'
 import type { Place } from './types/lens'
+import { DEFAULT_THEME, isAppTheme, themeClassName, type AppTheme } from './lib/theme'
+import ThemeToggle from './components/ThemeToggle'
 
 type AppView = 'poster' | 'about'
-type AppTheme =
-  | 'playful'
-  | 'canopy'
-  | 'prism'
-  | 'afterdark'
-  | 'acidgarden'
-type AppThemeOption = { id: AppTheme; label: string; swatch: string }
 
 const brandLogoSrc = `${import.meta.env.BASE_URL}logo.svg`
 const THEME_STORAGE_KEY = 'bee-around-theme'
-const THEME_CLASS_BY_ID: Record<AppTheme, string> = {
-  playful: 'theme-playful',
-  canopy: 'theme-canopy',
-  prism: 'theme-prism',
-  afterdark: 'theme-afterdark',
-  acidgarden: 'theme-acidgarden',
-}
-const THEME_OPTIONS: AppThemeOption[] = [
-  { id: 'playful', label: 'Original', swatch: 'rgb(251 191 36)' },
-  { id: 'canopy', label: 'Aqua', swatch: 'rgb(24 198 196)' },
-  {
-    id: 'prism',
-    label: 'Prism',
-    swatch:
-      'linear-gradient(135deg, rgb(0 190 220) 0 45%, rgb(255 230 0) 45% 72%, rgb(74 58 255) 72% 100%)',
-  },
-  {
-    id: 'afterdark',
-    label: 'Afterdark',
-    swatch:
-      'linear-gradient(135deg, rgb(42 16 84) 0 52%, rgb(255 112 32) 52% 76%, rgb(198 255 0) 76% 100%)',
-  },
-  {
-    id: 'acidgarden',
-    label: 'Acid Garden',
-    swatch:
-      'linear-gradient(135deg, rgb(29 88 44) 0 50%, rgb(199 255 24) 50% 76%, rgb(116 82 255) 76% 100%)',
-  },
-]
-
-const isAppTheme = (value: string | null): value is AppTheme =>
-  value === 'playful' ||
-  value === 'canopy' ||
-  value === 'prism' ||
-  value === 'afterdark' ||
-  value === 'acidgarden'
 
 const readThemeFromStorage = (): AppTheme => {
-  if (typeof window === 'undefined') return 'playful'
+  if (typeof window === 'undefined') return DEFAULT_THEME
   const themeFromUrl = readThemeFromLocation()
   if (isAppTheme(themeFromUrl)) return themeFromUrl
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return isAppTheme(stored) ? stored : 'playful'
+    return isAppTheme(stored) ? stored : DEFAULT_THEME
   } catch {
-    return 'playful'
+    return DEFAULT_THEME
   }
 }
 
@@ -85,12 +43,23 @@ const initialShare = readShareFromLocation()
 // Fixed cards only apply to the place the shared link was made for.
 const initialParams = initialShare ? new URLSearchParams(window.location.search) : undefined
 const initialLanguage = readLanguageFromLocation()
-const defaultPlaceSeed = places.find((place) => place.id === 'nairobi-ke') ?? places[0]
+// First load opens Istanbul, treated like a searched city so the URL and
+// state follow the same custom-place (`c.*` token) path as a search. The
+// box is Nominatim's administrative boundary, which search also prefers.
 const defaultPlace = canonicalizePlace({
-  ...defaultPlaceSeed,
-  // Treat first-load Nairobi like a searched city so URL/state mirrors
-  // selector-driven custom-place behavior (`c.*` token path).
-  id: 'default-nairobi-bootstrap',
+  id: 'default-istanbul-bootstrap',
+  label: 'İstanbul, TR',
+  country: 'Türkiye',
+  countryCode: 'TR',
+  latitude: 41.006381,
+  longitude: 28.9758715,
+  radiusKm: 35,
+  bbox: {
+    minLat: 40.7376735,
+    maxLat: 41.671,
+    minLon: 27.9708481,
+    maxLon: 29.9588048,
+  },
 })
 
 function App() {
@@ -148,7 +117,7 @@ function App() {
   }
 
   return (
-    <div className={`app-shell ${THEME_CLASS_BY_ID[theme]} text-ink`}>
+    <div className={`app-shell ${themeClassName(theme)} text-ink`}>
       <header className="app-header">
         <button type="button" className="app-brand" onClick={() => showView('poster')}>
           <span
@@ -164,7 +133,6 @@ function App() {
       {view === 'about' && (
         <AppHeaderControls
           theme={theme}
-          themeOptions={THEME_OPTIONS}
           onThemeChange={setTheme}
           commonNameLanguage={commonNameLanguage}
           onLanguageChange={setCommonNameLanguage}
@@ -177,7 +145,6 @@ function App() {
             selectedPlace={selectedPlace}
             onPlaceChange={handlePlaceChange}
             theme={theme}
-            themeOptions={THEME_OPTIONS}
             onThemeChange={setTheme}
             commonNameLanguage={commonNameLanguage}
             onLanguageChange={setCommonNameLanguage}
@@ -196,30 +163,23 @@ function App() {
 
 function AppHeaderControls({
   theme,
-  themeOptions,
   onThemeChange,
   commonNameLanguage,
   onLanguageChange,
 }: {
   theme: AppTheme
-  themeOptions: AppThemeOption[]
   onThemeChange: (theme: AppTheme) => void
   commonNameLanguage: UiLanguage
   onLanguageChange: (language: UiLanguage) => void
 }) {
-  const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false)
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
-  const themeMenuRef = useRef<HTMLDivElement | null>(null)
   const languageMenuRef = useRef<HTMLDivElement | null>(null)
-  const activeThemeOption =
-    themeOptions.find((option) => option.id === theme) ?? themeOptions[0]
   const uiText = getUiText(commonNameLanguage)
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target
       if (!(target instanceof Node)) return
-      if (!themeMenuRef.current?.contains(target)) setIsThemeMenuOpen(false)
       if (!languageMenuRef.current?.contains(target)) setIsLanguageMenuOpen(false)
     }
 
@@ -229,52 +189,7 @@ function AppHeaderControls({
 
   return (
     <div className="bento-toolbar app-header-controls" aria-label={uiText.toolbar.displayOptions}>
-      <div className="bento-toolbar__menu" ref={themeMenuRef}>
-        <button
-          type="button"
-          className="bento-toolbar__icon-btn bento-toolbar__icon-btn--theme"
-          title={uiText.toolbar.theme}
-          aria-label={uiText.toolbar.theme}
-          aria-haspopup="menu"
-          aria-expanded={isThemeMenuOpen}
-          onClick={() =>
-            setIsThemeMenuOpen((open) => {
-              const next = !open
-              if (next) setIsLanguageMenuOpen(false)
-              return next
-            })
-          }
-          style={{ '--theme-swatch': activeThemeOption?.swatch } as React.CSSProperties}
-        >
-          <span className="bento-toolbar__theme-trigger-swatch" aria-hidden="true" />
-        </button>
-        {isThemeMenuOpen && (
-          <div className="bento-toolbar__theme-popover" role="menu" aria-label={uiText.toolbar.theme}>
-            {themeOptions.map((option) => {
-              const isActive = option.id === theme
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={isActive}
-                  aria-label={option.label}
-                  title={option.label}
-                  className={
-                    'bento-toolbar__theme-option' +
-                    (isActive ? ' bento-toolbar__theme-option--active' : '')
-                  }
-                  style={{ '--swatch': option.swatch } as React.CSSProperties}
-                  onClick={() => {
-                    onThemeChange(option.id)
-                    setIsThemeMenuOpen(false)
-                  }}
-                />
-              )
-            })}
-          </div>
-        )}
-      </div>
+      <ThemeToggle theme={theme} onChange={onThemeChange} label={uiText.toolbar.theme} />
       <div className="bento-toolbar__menu" ref={languageMenuRef}>
         <button
           type="button"
@@ -283,13 +198,7 @@ function AppHeaderControls({
           aria-label={uiText.toolbar.languageAria}
           aria-haspopup="menu"
           aria-expanded={isLanguageMenuOpen}
-          onClick={() =>
-            setIsLanguageMenuOpen((open) => {
-              const next = !open
-              if (next) setIsThemeMenuOpen(false)
-              return next
-            })
-          }
+          onClick={() => setIsLanguageMenuOpen((open) => !open)}
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7">
             <circle cx="12" cy="12" r="8.5" />

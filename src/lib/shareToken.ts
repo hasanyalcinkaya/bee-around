@@ -17,6 +17,7 @@
 import type { Place, PlaceBBox } from '../types/lens'
 import { places } from '../data/lensFallbacks'
 import { writePosterParams, type PosterState } from './posterState'
+import { DEFAULT_THEME } from './theme'
 
 export type ShareState = { place: Place; seed: number }
 
@@ -255,7 +256,7 @@ export function posterUrl(
   params.set('s', encodeShare(place, state.seed))
   writePosterParams(params, state)
   params.set('lang', language.trim().toLowerCase() || 'en')
-  params.set('theme', theme.trim().toLowerCase() || 'playful')
+  params.set('theme', theme.trim().toLowerCase() || DEFAULT_THEME)
   url.search = params.toString()
   return url
 }
