@@ -2,7 +2,9 @@
 
 ![A Bee Around poster for Nairobi: a grid of cards showing species photos, record counts, seasonality, conservation status and data sources.](public/og.jpg)
 
-**[Try it live →](https://enesdikmen.github.io/bee-around/)**
+**[Try it live →](https://hasanyalcinkaya.github.io/bee-around/)**
+
+> **v2.** This is a redesign of [the original Bee Around](https://github.com/enesdikmen/bee-around) by Enes Dikmen and Hasan Yalçınkaya: a clean card-based visual language, light and dark themes, and Istanbul as the starting place. The data pipeline is unchanged.
 
 Bee Around turns open biodiversity records into playful, shareable portraits of places. Pick a city or country-scale place and the app builds a bento poster showing what GBIF records reveal there: species, seasonality, record types, conservation signals, comparison context, data sources, photo credits, and a QR-backed share link.
 
