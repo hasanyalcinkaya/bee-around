@@ -257,20 +257,11 @@ function BentoPoster({
     if (!pendingPrintRef.current) return
     if (!forcePosterWide || shownView?.cols !== POSTER_GRID_W) return
     pendingPrintRef.current = false
-    // Phone browsers can fire afterprint before they lay out the print
-    // preview, so going back to the narrow poster then would print it. Go
-    // back on the first touch, click or key after printing instead: the
-    // print sheet keeps those from reaching the page while it is open.
-    const RESTORE_EVENTS = ['pointerdown', 'keydown', 'wheel'] as const
     const restoreNarrowLayout = () => {
       setForcePosterWide(false)
-      RESTORE_EVENTS.forEach((type) => window.removeEventListener(type, restoreNarrowLayout))
+      window.removeEventListener('afterprint', restoreNarrowLayout)
     }
-    const armRestore = () => {
-      window.removeEventListener('afterprint', armRestore)
-      RESTORE_EVENTS.forEach((type) => window.addEventListener(type, restoreNarrowLayout))
-    }
-    window.addEventListener('afterprint', armRestore)
+    window.addEventListener('afterprint', restoreNarrowLayout)
     printPosterToPdf({
       gridW: POSTER_GRID_W,
       gridH: POSTER_GRID_H,

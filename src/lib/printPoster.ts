@@ -94,11 +94,9 @@ export function printPosterToPdf(opts: PrintPosterOptions): void {
   const filenameBase = sanitizeFilename(`Bee Around - ${placeName}`)
   document.title = filenameBase
 
-  // The page rule stays until the next print replaces it: it only applies to
-  // print, and phone browsers can fire afterprint before they lay out the
-  // preview, which would otherwise print without it.
   const cleanup = () => {
     document.title = prevTitle
+    style.remove()
     window.removeEventListener('afterprint', cleanup)
   }
   window.addEventListener('afterprint', cleanup)

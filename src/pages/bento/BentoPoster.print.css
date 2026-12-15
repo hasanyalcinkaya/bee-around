@@ -40,16 +40,8 @@
     print-color-adjust: exact !important;
   }
 
-  /* The poster is laid out on a fixed A3 landscape sheet, whatever the
-     screen width. Phone browsers often ignore @page and print on their own
-     paper; they then shrink this one sheet to fit instead of re-flowing the
-     poster across pages. */
   html,
   body {
-    width: 420mm !important;
-    height: 297mm !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
@@ -57,9 +49,8 @@
   }
 
   .bento-shell {
-    width: 420mm !important;
     min-height: 0 !important;
-    height: 297mm !important;
+    height: 100% !important;
     padding: var(--print-page-padding-y) var(--print-page-padding-x) !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
