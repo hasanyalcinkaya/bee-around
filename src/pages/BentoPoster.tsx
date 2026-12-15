@@ -1,12 +1,11 @@
 /**
  * BentoPoster — full-page bento-style biodiversity poster.
  *
- * The poster is a pure function of its state (seed + fixed cards, see
- * lib/posterState) and the place's data: cards are assembled and packed by
- * lib/posterLayout. A new poster is only shown once all of its data and
+ * The poster is a pure function of its seed and the place's data: cards are
+ * assembled and packed by lib/posterLayout. A new poster is only shown once all of its data and
  * images are ready, so Regenerate swaps the whole poster at once.
  */
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import CitySearch from '../components/CitySearch'
 import Loader from '../components/Loader'
@@ -22,15 +21,9 @@ import {
 } from '../i18n/uiText'
 import { posterUrl } from '../lib/shareToken'
 import {
-  initialPosterState,
-  posterReducer,
-  readPosterParams,
-} from '../lib/posterState'
-import {
   assemblePosterCards,
   layoutPoster,
   type PosterCard,
-  type SeedTiles,
 } from '../lib/posterLayout'
 import type { Place } from '../types/lens'
 import { ALL_IMAGE_SOURCES } from '../api/speciesImage'
@@ -67,8 +60,6 @@ interface Props {
   onShowAbout?: () => void
   /** Seed from a shared URL. */
   initialSeed?: number
-  /** URL params of a shared link; fixed cards are read from them. */
-  initialParams?: URLSearchParams
 }
 
 function BentoPoster({
@@ -80,7 +71,6 @@ function BentoPoster({
   onLanguageChange,
   onShowAbout,
   initialSeed,
-  initialParams,
 }: Props) {
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const uiText = getUiText(commonNameLanguage)
@@ -105,41 +95,17 @@ function BentoPoster({
   // `src/api/speciesImage.ts`.
   const effectiveSources = ALL_IMAGE_SOURCES
 
-  // ── State: the seed and the fixed (locked or held) cards ───────────────
-  const [state, dispatch] = useReducer(posterReducer, undefined, () => {
-    const seed = initialSeed && Number.isFinite(initialSeed) ? initialSeed : 1
-    return initialParams
-      ? readPosterParams(initialParams, seed, GRID_W)
-      : initialPosterState(seed, GRID_W)
-  })
-
-  // A new place starts from the default locks. Reset during render so the
-  // old place's fixed cards are never applied to the new place's data.
-  const [statePlaceId, setStatePlaceId] = useState(selectedPlace.id)
-  if (statePlaceId !== selectedPlace.id) {
-    setStatePlaceId(selectedPlace.id)
-    dispatch({ type: 'reset', cols: GRID_W })
-  }
+  // ── State: the seed. Regenerate increments it; it is kept across places.
+  const [seed, setSeed] = useState(() =>
+    initialSeed && Number.isFinite(initialSeed) ? initialSeed : 1,
+  )
 
   // ── Data: fetched once per place, selected per seed ───────────────────
   const pools = useLensPools(selectedPlace, commonNameLanguage)
-  // The current poster plus every poster a fixed card was captured from.
-  const seedsKey = Array.from(
-    new Set([state.seed, ...state.locks.map((c) => c.seed), ...state.held.map((c) => c.seed)]),
+  const posterData = useMemo(
+    () => (pools.isReady ? [selectLensData(pools, seed)] : []),
+    [pools, seed],
   )
-    .sort((a, b) => a - b)
-    .join(',')
-  const posters = useMemo(
-    () =>
-      pools.isReady
-        ? seedsKey.split(',').map((seed) => ({
-            seed: Number(seed),
-            data: selectLensData(pools, Number(seed)),
-          }))
-        : [],
-    [pools, seedsKey],
-  )
-  const posterData = useMemo(() => posters.map((p) => p.data), [posters])
   const { applyImages, isReady: imagesReady } = useSpeciesImages(posterData, effectiveSources)
   // The last complete poster, kept on screen while the next one loads.
   const [lastView, setLastView] = useState<PosterView | null>(null)
@@ -147,62 +113,51 @@ function BentoPoster({
   // complete. Later posters (Regenerate, language) show at once: their
   // species are final, and photos not looked up yet fade in when they arrive.
   const hasShownPlace = lastView?.placeId === selectedPlace.id
-  const isComplete = pools.isReady && posters.length > 0 && (imagesReady || hasShownPlace)
+  const isComplete = pools.isReady && posterData.length > 0 && (imagesReady || hasShownPlace)
 
-  // The address bar and the sources QR code both come from the state.
+  // The address bar and the sources QR code both come from the place and seed.
   const shareUrl = useMemo(() => {
-    const url = posterUrl(selectedPlace, state, commonNameLanguage, theme)
+    const url = posterUrl(selectedPlace, seed, commonNameLanguage, theme)
     url.hash = ''
     return url.toString()
-  }, [selectedPlace, state, commonNameLanguage, theme])
+  }, [selectedPlace, seed, commonNameLanguage, theme])
 
   useEffect(() => {
-    const next = posterUrl(selectedPlace, state, commonNameLanguage, theme).toString()
+    const next = posterUrl(selectedPlace, seed, commonNameLanguage, theme).toString()
     if (next !== window.location.href) window.history.replaceState(null, '', next)
-  }, [selectedPlace, state, commonNameLanguage, theme])
+  }, [selectedPlace, seed, commonNameLanguage, theme])
 
   // ── View: assemble and pack a complete poster ─────────────────────────
   const assembled = useMemo(() => {
     if (!isComplete) return null
-    const dataBySeed = new Map(posters.map((p) => [p.seed, applyImages(p.data)]))
-    const tilesBySeed = new Map<number, SeedTiles>()
-    const tilesFor = (seed: number): SeedTiles => {
-      const cached = tilesBySeed.get(seed)
-      if (cached) return cached
-      const data = dataBySeed.get(seed)
-      const tiles: SeedTiles = data
-        ? {
-            main: buildBentoTiles({
-              placeName,
-              latitude,
-              longitude,
-              countryCode,
-              data,
-              contentSeed: seed,
-              shareUrl,
-              language: commonNameLanguage,
-              uiText,
-            }),
-            backups: [
-              ...buildThematicBackupTiles(data, commonNameLanguage, uiText),
-              ...buildSpeciesBackupTiles(data, commonNameLanguage, uiText),
-            ],
-          }
-        : { main: [], backups: [] }
-      tilesBySeed.set(seed, tiles)
-      return tiles
-    }
-    const cards = assemblePosterCards(state, GRID_W, tilesFor)
+    const data = applyImages(posterData[0])
+    const cards = assemblePosterCards(GRID_W, {
+      main: buildBentoTiles({
+        placeName,
+        latitude,
+        longitude,
+        countryCode,
+        data,
+        contentSeed: seed,
+        shareUrl,
+        language: commonNameLanguage,
+        uiText,
+      }),
+      backups: [
+        ...buildThematicBackupTiles(data, commonNameLanguage, uiText),
+        ...buildSpeciesBackupTiles(data, commonNameLanguage, uiText),
+      ],
+    })
     return {
       cards,
-      seed: state.seed,
+      seed,
       cols: GRID_W,
-      key: `${state.seed}|${GRID_W}|${cards.map((c) => c.id).join(',')}`,
+      key: `${seed}|${GRID_W}|${cards.map((c) => c.id).join(',')}`,
     }
-  }, [isComplete, posters, applyImages, state, GRID_W, shareUrl, placeName, latitude, longitude, countryCode, commonNameLanguage, uiText])
+  }, [isComplete, posterData, applyImages, seed, GRID_W, shareUrl, placeName, latitude, longitude, countryCode, commonNameLanguage, uiText])
 
-  // Packing is kept while the same cards sit in the same places, so locking,
-  // unlocking or switching language never reshuffles the poster. It is
+  // Packing is kept while the same cards sit in the same places, so switching
+  // language or a late photo never reshuffles the poster. It is
   // recomputed during render (not in an effect) so no frame shows a stale layout.
   const [layout, setLayout] = useState<{ key: string; cards: PosterCard[]; placements: Placement[] } | null>(null)
   let currentLayout = layout
@@ -242,7 +197,6 @@ function BentoPoster({
   const showLanguageMenu = isLanguageMenuOpen && !isToolbarDisabled
   const shownCols = shownView?.cols ?? GRID_W
   const shownRows = POSTER_GRID_AREA / shownCols
-  const lockedSlotIds = useMemo(() => new Set(state.locks.map((c) => c.slotId)), [state.locks])
 
   useEffect(() => {
     if (isLoadingSnapshot || firstPosterTimed) return
@@ -289,7 +243,7 @@ function BentoPoster({
       gridW: POSTER_GRID_W,
       gridH: POSTER_GRID_H,
       placeName,
-      seed: state.seed,
+      seed,
     })
   }
 
@@ -306,9 +260,9 @@ function BentoPoster({
       gridW: POSTER_GRID_W,
       gridH: POSTER_GRID_H,
       placeName,
-      seed: state.seed,
+      seed,
     })
-  }, [forcePosterWide, shownView?.cols, placeName, state.seed])
+  }, [forcePosterWide, shownView?.cols, placeName, seed])
 
   return (
     <div className="bento-shell">
@@ -326,7 +280,7 @@ function BentoPoster({
           disabled={isToolbarDisabled}
           onClick={() => {
             if (isToolbarDisabled) return
-            dispatch({ type: 'regenerate' })
+            setSeed((s) => s + 1)
           }}
           title={uiText.toolbar.regenerateTitle}
         >
@@ -430,11 +384,11 @@ function BentoPoster({
             {(shownView?.cards ?? []).map((t) => {
               const p = shownView?.placements.get(t.id)
               if (!p) return null
-              const isLocked = !!t.slotId && lockedSlotIds.has(t.slotId)
+              // Corner cards stay put between posters instead of popping in.
+              const isPinned = t.slotId === 'title' || t.slotId === 'sources'
               const tileKey = t.slotId ? `slot-${t.slotId}` : `tile-${t.id}`
               const className = [
                 t.className,
-                isLocked ? 'bento-card--locked' : '',
                 p.y === 0 ? 'bento-card--top-row' : '',
               ].filter(Boolean).join(' ')
               const style = {
@@ -450,12 +404,12 @@ function BentoPoster({
               return (
                 <motion.div
                   key={tileKey}
-                  layout={isLocked ? false : 'position'}
-                  initial={isLocked ? false : { opacity: 0, scale: 0.92 }}
+                  layout={isPinned ? false : 'position'}
+                  initial={isPinned ? false : { opacity: 0, scale: 0.92 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={isLocked ? undefined : { opacity: 0, scale: 0.92 }}
+                  exit={isPinned ? undefined : { opacity: 0, scale: 0.92 }}
                   transition={
-                    isLocked
+                    isPinned
                       ? { duration: 0 }
                       : { type: 'spring', stiffness: 220, damping: 26 }
                   }

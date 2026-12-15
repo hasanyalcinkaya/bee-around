@@ -60,6 +60,8 @@
   /* Interactive chrome has no place on a printed poster. */
   .bento-toolbar,
   .bento-species-info,
+  .bento-sources__datasets,
+  .bento-sources-panel,
   .bento-grid-loading,
   .app-header {
     display: none !important;
@@ -124,10 +126,6 @@
     border-width: 0.3mm !important;
     border-radius: 3.6mm !important;
     box-shadow: none !important;
-  }
-
-  .bento-card--locked {
-    border-color: rgb(var(--color-line)) !important;
   }
 
   /* Type scaled for an A3 sheet read at arm's length. */

@@ -41,7 +41,6 @@ const readViewFromLocation = (): AppView =>
 
 const initialShare = readShareFromLocation()
 // Fixed cards only apply to the place the shared link was made for.
-const initialParams = initialShare ? new URLSearchParams(window.location.search) : undefined
 const initialLanguage = readLanguageFromLocation()
 // First load opens Istanbul, treated like a searched city so the URL and
 // state follow the same custom-place (`c.*` token) path as a search. The
@@ -154,7 +153,6 @@ function App() {
             commonNameLanguage={commonNameLanguage}
             onLanguageChange={setCommonNameLanguage}
             initialSeed={initialShare?.seed}
-            initialParams={initialParams}
             onShowAbout={() => showView('about')}
           />
         </section>

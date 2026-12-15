@@ -1,6 +1,5 @@
 /**
  * Share token encodes the place and poster seed as one URL param (`s`).
- * Fixed cards are encoded separately by posterState.
  *
  * Current format (compact):
  * - Known fallback city:    k.<seed36>.<index36>
@@ -16,7 +15,6 @@
  */
 import type { Place, PlaceBBox } from '../types/lens'
 import { places } from '../data/lensFallbacks'
-import { writePosterParams, type PosterState } from './posterState'
 import { DEFAULT_THEME } from './theme'
 
 export type ShareState = { place: Place; seed: number }
@@ -239,22 +237,20 @@ export function readThemeFromLocation(): string | null {
 }
 
 /**
- * The full URL for a poster: place and seed (`s`), fixed cards (`l`, `h`,
- * `g`, see posterState), language and theme. Built from state alone, so the
- * address bar and the sources QR code always agree. Unknown params are
- * dropped; the hash (e.g. `#about`) is kept.
+ * The full URL for a poster: place and seed (`s`), language and theme. Built
+ * from state alone, so the address bar and the sources QR code always agree.
+ * Unknown params are dropped; the hash (e.g. `#about`) is kept.
  */
 export function posterUrl(
   place: Place,
-  state: PosterState,
+  seed: number,
   language: string,
   theme: string,
   base: string = window.location.href,
 ): URL {
   const url = new URL(base)
   const params = new URLSearchParams()
-  params.set('s', encodeShare(place, state.seed))
-  writePosterParams(params, state)
+  params.set('s', encodeShare(place, seed))
   params.set('lang', language.trim().toLowerCase() || 'en')
   params.set('theme', theme.trim().toLowerCase() || DEFAULT_THEME)
   url.search = params.toString()

@@ -41,8 +41,8 @@ export type { LensData, RecordsBreakdownItem } from './lensData/types'
 
 /**
  * Everything fetched for a place. None of it depends on the poster seed, so
- * the poster for any seed (the current one, or the seed a locked card was
- * captured at) is computed from the same pools with {@link selectLensData}.
+ * the poster for any seed is computed from the same pools with
+ * {@link selectLensData}, and Regenerate needs no new place queries.
  */
 export type LensPools = {
   /** True when every query a poster needs has settled. */

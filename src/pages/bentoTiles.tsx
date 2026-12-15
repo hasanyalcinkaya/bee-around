@@ -26,6 +26,7 @@ import { SPECIES_MINI_COUNT } from '../data/lensSelection'
 import { IMAGE_SOURCE_LABELS } from '../api/speciesImage'
 import TitlePlaceName from './bento/TitlePlaceName'
 import type {
+  DatasetSummary,
   ImageCredit,
   SpeciesCard,
   ThematicStripCard,
@@ -59,17 +60,17 @@ export type Tile = {
   anchor?: Anchor
   /** Hard pin — packer is forced to put the tile in this corner. */
   pin?: PinCorner
-  /** Exact-cell pin (overrides `pin`). Used by the lock-card feature to
-   *  freeze a tile to its previous placement across Regenerate. */
+  /** Exact-cell pin (overrides `pin`). Set by the poster layout for the
+   *  corner cards and the phone rows. */
   pinXY?: { x: number; y: number }
   className: string
   render: (ctx?: TileRenderCtx) => ReactNode
-  /** Stable slot identifier used by the per-card lock feature. Tiles
-   *  without a slotId are not lockable (e.g. fillers). */
+  /** Stable slot identifier: one card per slot on a poster. Fillers have
+   *  none. */
   slotId?: string
   /** Species ids (as in `SpeciesCardBase.id`) that this tile is showing.
-   *  Used to prevent the same species appearing twice across the
-   *  locked / freshly-generated boundary. */
+   *  Used to prevent the same species appearing twice when backups fill
+   *  gaps. */
   speciesIds?: string[]
 }
 
@@ -111,7 +112,7 @@ export type TileInstance = {
   pin?: PinCorner
   className?: string  /** Stable identifier of the slot this instance fills. Survives content
    *  rotation (e.g. `mini-0` stays the same even when the species in slot
-   *  0 changes). Required for tiles that should be lockable. */
+   *  0 changes). One card per slot on a poster. */
   slotId?: string
   /** Species ids (matching `SpeciesCardBase.id`) shown by this tile. */
   speciesIds?: string[]}
@@ -212,6 +213,91 @@ const imageCreditTitle = (
 }
 
 type SpeciesInfoCard = SpeciesCard | ThreatenedSpecies | SignatureSpeciesCard
+
+const formatCount = (count: number | undefined, language: UiLanguage) =>
+  typeof count === 'number' ? count.toLocaleString(language) : null
+
+/** "http://creativecommons.org/licenses/by-nc/4.0/legalcode" → "CC BY-NC 4.0". */
+const licenseLabel = (license: string) => {
+  const cc = license.match(/creativecommons\.org\/licenses\/([a-z-]+)\/(\d\.\d)/i)
+  if (cc) return `CC ${cc[1].toUpperCase()} ${cc[2]}`
+  if (/publicdomain\/zero/i.test(license)) return 'CC0 1.0'
+  return license
+}
+
+const datasetMetaLine = (dataset: DatasetSummary, uiText: UiText) =>
+  [
+    dataset.publisher ? `${uiText.poster.sourcesPublisher}: ${dataset.publisher}` : null,
+    dataset.doi ? `DOI: ${dataset.doi}` : null,
+    dataset.license ? `${uiText.poster.sourcesLicense}: ${licenseLabel(dataset.license)}` : null,
+  ].filter(Boolean).join(' · ')
+
+const SOURCES_PANEL_ID = 'bento-sources-panel'
+
+/** The datasets behind the poster, opened from the sources card's link. A
+ *  native popover: it opens on click only, sits above the poster, and closes
+ *  on Escape or a click outside. */
+const renderSourcesPanel = (data: LensData, language: UiLanguage, uiText: UiText) => {
+  const datasets = data.datasetSummaries.slice(0, 5)
+  return (
+    <div
+      id={SOURCES_PANEL_ID}
+      popover="auto"
+      className="bento-sources-panel"
+      role="dialog"
+      aria-label={uiText.poster.sources}
+    >
+      <div className="bento-sources-panel__head">
+        <h2 className="bento-sources-panel__title">{uiText.poster.sources}</h2>
+        <button
+          type="button"
+          className="bento-sources-panel__close"
+          popoverTarget={SOURCES_PANEL_ID}
+          popoverTargetAction="hide"
+          aria-label={uiText.poster.sourcesClose}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <p className="bento-sources-panel__note">{uiText.poster.sourcesDataNote}</p>
+      {datasets.length > 0 && (
+        <section className="bento-sources-panel__section">
+          <h3 className="bento-sources-panel__heading">{uiText.poster.sourcesTopDatasets}</h3>
+          <ul className="bento-sources-panel__list">
+            {datasets.map((dataset) => {
+              const count = formatCount(dataset.occurrenceCount, language)
+              const meta = datasetMetaLine(dataset, uiText)
+              return (
+                <li key={dataset.key}>
+                  <a
+                    className="bento-sources-panel__dataset"
+                    href={`https://www.gbif.org/dataset/${dataset.key}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span className="bento-sources-panel__dataset-title">
+                      {dataset.title}
+                      <span className="bento-sources-panel__external" aria-hidden="true">↗</span>
+                    </span>
+                    {count && (
+                      <span className="bento-sources-panel__dataset-count">
+                        {uiText.poster.sourcesMatchingRecords(count)}
+                      </span>
+                    )}
+                    {meta && <span className="bento-sources-panel__dataset-meta">{meta}</span>}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+      <p className="bento-sources-panel__note">{uiText.poster.sourcesReuseNote}</p>
+    </div>
+  )
+}
 
 const formatRatio = (ratio: number) =>
   ratio >= 10 ? `${Math.round(ratio)}×` : `${ratio.toFixed(1)}×`
@@ -1087,7 +1173,7 @@ export const CARD_DEFS: CardDef[] = [
     type: 'sources',
     size: { w: 2, h: 1 },
     className: 'bento-card bento-sources',
-    build: ({ shareUrl, uiText }) => {
+    build: ({ data, language, shareUrl, uiText }) => {
       const brandLockupUrl = `url("${import.meta.env.BASE_URL}brand/lockup.svg")`
       const gbifLogoSrc = `${import.meta.env.BASE_URL}gbif-logo.png`
       return [
@@ -1122,6 +1208,16 @@ export const CARD_DEFS: CardDef[] = [
                   />
                 </a>
                 <p className="bento-sources__line">Global Biodiversity Information Facility</p>
+                <button
+                  type="button"
+                  className="bento-sources__datasets"
+                  popoverTarget={SOURCES_PANEL_ID}
+                >
+                  {uiText.poster.sources}
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                </button>
               </div>
               {shareUrl && (
                 <div className="bento-sources__qr" aria-label={uiText.poster.scanQr}>
@@ -1135,6 +1231,7 @@ export const CARD_DEFS: CardDef[] = [
                   />
                 </div>
               )}
+              {renderSourcesPanel(data, language, uiText)}
             </>
           ),
         },
@@ -1200,8 +1297,7 @@ export function buildBentoTiles(args: BuildTilesArgs): Tile[] {
  *
  * Uses the same precomputed thematic pool and rendering logic as the main
  * thematic cards, but targets the candidates after the 2 primary slots.
- * The caller decides how many of these to append when post-lock merges
- * create 1x1 gaps.
+ * The poster layout uses them to fill 1x1 gaps.
  */
 export function buildThematicBackupTiles(
   data: LensData,
@@ -1230,8 +1326,7 @@ export function buildThematicBackupTiles(
  *
  * Drawn from unused threatened species (after the 2 primary at-risk slots)
  * and unused signature species (after the 1 primary signature slot). The
- * caller decides how many to append when post-lock merges or build-time
- * dropouts leave 1x1 gaps. Rendered as plain species mini cards (no
+ * poster layout appends them when build-time dropouts leave 1x1 gaps. Rendered as plain species mini cards (no
  * ribbon) so they read as "noteworthy species" without claiming a
  * specialised slot identity.
  */

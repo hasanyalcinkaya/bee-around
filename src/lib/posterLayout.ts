@@ -1,35 +1,30 @@
 /**
- * Builds the poster from its state: which cards are shown, from which seed,
- * and where. Pure, so a URL always reproduces the same poster.
+ * Builds the poster for one seed: which cards are shown and where. Pure, so
+ * a share URL (place + seed) always reproduces the same poster.
  *
- * 1. Fixed cards (locked, then held) go first and are never dropped. They are
- *    rebuilt from the seed they were captured at; live cards (sources,
- *    sightings) always show current content in their fixed place.
- * 2. Fresh cards for the current seed fill the remaining area in registry
- *    order, skipping slots and species that are already shown. On a phone
- *    the wide cards take set rows when those cells are free (see
- *    PHONE_ROWS).
+ * 1. The title card is pinned top-left and the sources card bottom-right.
+ * 2. The seed's cards fill the remaining area in registry order, skipping
+ *    slots and species that are already shown. On a phone the wide cards
+ *    take set rows (see PHONE_ROWS).
  * 3. Backup cards fill any gap, then invisible fillers, so the poster always
  *    has exactly POSTER_GRID_AREA cells.
- * 4. Packing honours every fixed position it can and never fails: if the
- *    fresh cards cannot fit around the fixed ones, the largest is swapped for
- *    fillers until they do.
+ * 4. Packing never fails: if the cards cannot fit around the pinned ones,
+ *    the largest is swapped for fillers until they do.
  */
 import { pack, packWithRetries, type BoxSpec, type Placement } from './gridPacker'
 import { POSTER_GRID_AREA, posterRows } from './posterGrid'
-import { mapPosition, type FixedCard, type PosterState } from './posterState'
 import type { Tile } from '../pages/bentoTiles'
 
-/** Cards whose content stays live when locked; only their position is fixed.
- *  Both show place-level data: the sources QR follows the current URL, and
- *  the sightings card's red-list numbers arrive after the poster is shown. */
-export const LIVE_SLOT_IDS = new Set(['sources', 'sightings'])
+/** Cards with a fixed corner on every poster, at every width. */
+const CORNER_SLOTS: Record<string, 'top-left' | 'bottom-right'> = {
+  title: 'top-left',
+  sources: 'bottom-right',
+}
 
 /** At 2 columns every 2-wide card spans the screen, and random packing tends
  *  to bunch them at the bottom, leaving a long run of same-size photos. These
  *  rows spread them out instead: title, hero, the numbers, then seasonality
- *  midway, with sources last. A row is only used while its cells are free,
- *  so user locks always win. */
+ *  midway, with sources last. */
 const PHONE_ROWS: Record<string, { x: number; y: number }> = {
   hero: { x: 0, y: 1 },
   sightings: { x: 0, y: 3 },
@@ -40,11 +35,7 @@ const PHONE_ROWS: Record<string, { x: number; y: number }> = {
  *  in priority order. */
 export type SeedTiles = { main: Tile[]; backups: Tile[] }
 
-export type PosterCard = Tile & {
-  /** Seed the card's content came from; recorded when the card is locked. */
-  sourceSeed: number
-  fixed?: 'locked' | 'held'
-}
+export type PosterCard = Tile
 
 export type PosterLayout = {
   cards: PosterCard[]
@@ -59,16 +50,10 @@ const filler = (i: number): PosterCard => ({
   h: 1,
   className: 'bento-card bento-card--filler',
   render: () => null,
-  sourceSeed: 0,
 })
 
-export function assemblePosterCards(
-  state: PosterState,
-  cols: number,
-  tilesFor: (seed: number) => SeedTiles,
-): PosterCard[] {
+export function assemblePosterCards(cols: number, tiles: SeedTiles): PosterCard[] {
   const rows = posterRows(cols)
-  const current = tilesFor(state.seed)
   const cards: PosterCard[] = []
   const usedIds = new Set<string>()
   const usedSlots = new Set<string>()
@@ -89,11 +74,7 @@ export function assemblePosterCards(
     usedArea += area(card)
   }
 
-  const findSlot = (tiles: SeedTiles, slotId: string) =>
-    tiles.main.find((t) => t.slotId === slotId) ??
-    tiles.backups.find((t) => t.slotId === slotId)
-
-  // A fixed position is kept when it is inside the grid and free.
+  // A set position is kept when it is inside the grid and free.
   const claimCells = (x: number, y: number, w: number, h: number) => {
     if (x < 0 || y < 0 || x + w > cols || y + h > rows) return false
     const cells: string[] = []
@@ -105,47 +86,37 @@ export function assemblePosterCards(
     return true
   }
 
-  const fixed: Array<[FixedCard, 'locked' | 'held']> = [
-    ...state.locks.map((c): [FixedCard, 'locked'] => [c, 'locked']),
-    ...state.held.map((c): [FixedCard, 'held'] => [c, 'held']),
-  ]
-  for (const [entry, kind] of fixed) {
-    const live = LIVE_SLOT_IDS.has(entry.slotId)
-    const tile = findSlot(live ? current : tilesFor(entry.seed), entry.slotId)
-    // The data no longer offers this card (e.g. GBIF changed); skip it.
-    if (!tile || conflicts(tile) || usedArea + area(tile) > POSTER_GRID_AREA) continue
-    const pos = mapPosition(entry, tile, state.cols, cols)
-    const pinned = claimCells(pos.x, pos.y, tile.w, tile.h)
-    add({
-      ...tile,
-      pinXY: pinned ? pos : undefined,
-      sourceSeed: live ? state.seed : entry.seed,
-      fixed: kind,
-    })
+  const all = [...tiles.main, ...tiles.backups]
+  const pinFor = (tile: Tile) => {
+    const corner = tile.slotId ? CORNER_SLOTS[tile.slotId] : undefined
+    if (corner === 'top-left') return { x: 0, y: 0 }
+    if (corner === 'bottom-right') return { x: cols - tile.w, y: rows - tile.h }
+    return cols === 2 && tile.slotId ? PHONE_ROWS[tile.slotId] : undefined
   }
 
-  for (const tile of [...current.main, ...current.backups]) {
+  // Corner cards claim their cells first, so no phone row can take them.
+  const corners = all.filter((t) => t.slotId && CORNER_SLOTS[t.slotId])
+  const cornerPins = new Map<string, { x: number; y: number }>()
+  for (const tile of corners) {
+    const pos = pinFor(tile)!
+    if (claimCells(pos.x, pos.y, tile.w, tile.h)) cornerPins.set(tile.id, pos)
+  }
+
+  for (const tile of all) {
     if (usedArea >= POSTER_GRID_AREA) break
     if (conflicts(tile) || usedArea + area(tile) > POSTER_GRID_AREA) continue
-    const row = cols === 2 && tile.slotId ? PHONE_ROWS[tile.slotId] : undefined
+    if (cornerPins.has(tile.id)) {
+      add({ ...tile, pinXY: cornerPins.get(tile.id) })
+      continue
+    }
+    const row = pinFor(tile)
     const pinned = !!row && claimCells(row.x, row.y, tile.w, tile.h)
-    add({ ...tile, pinXY: pinned ? row : undefined, sourceSeed: state.seed })
+    add({ ...tile, pinXY: pinned ? row : undefined })
   }
 
   let i = 0
   while (usedArea < POSTER_GRID_AREA) add(filler(i++))
-
-  // The packer's choices depend on card order, so keep a stable one: the
-  // current seed's registry order (fixed cards take their slot's place),
-  // then fixed cards it does not offer, backups and fillers.
-  const mainIndex = new Map(current.main.map((t, index) => [t.slotId ?? t.id, index]))
-  const rank = (card: PosterCard, index: number) =>
-    mainIndex.get(card.slotId ?? card.id) ??
-    (card.fixed ? 1000 : card.id.startsWith('filler-') ? 3000 : 2000) + index
   return cards
-    .map((card, index) => ({ card, key: rank(card, index) }))
-    .sort((a, b) => a.key - b.key)
-    .map(({ card }) => card)
 }
 
 const specFor = (card: PosterCard, cols: number, rows: number): BoxSpec => {
@@ -171,7 +142,7 @@ export function layoutPoster(cards: PosterCard[], cols: number, seed: number): P
       60,
     )
     if (result) return { cards: current, placements: result.placements }
-    // Swap the largest unfixed card for fillers and try again. 1 × 1 cards
+    // Swap the largest unpinned card for fillers and try again. 1 × 1 cards
     // always fit around valid pins, so this ends.
     const victim = current
       .filter((c) => !c.pinXY && area(c) > 1)

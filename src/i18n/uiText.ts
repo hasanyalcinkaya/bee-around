@@ -25,10 +25,6 @@ export type UiText = {
     shareTitle: string
     pdf: string
     pdfTitle: string
-    lockCard: string
-    unlockCard: string
-    lockCardTitle: string
-    unlockCardTitle: string
     loadingSnapshot: string
     loadingSnapshotSteps: string[]
   }
@@ -92,6 +88,7 @@ export type UiText = {
     sourcesPublisher: string
     sourcesLicense: string
     sourcesReuseNote: string
+    sourcesClose: string
     openGbifDatasets: string
     printFooter: string
     dataFrom: string
@@ -128,10 +125,6 @@ const englishText: UiText = {
     shareTitle: 'Copy a shareable link to this exact poster',
     pdf: 'PDF',
     pdfTitle: "Open the browser print dialog - choose 'Save as PDF'",
-    lockCard: 'Lock card',
-    unlockCard: 'Unlock card',
-    lockCardTitle: 'Lock card content and position',
-    unlockCardTitle: 'Unlock card',
     loadingSnapshot: 'Loading full place snapshot...',
     loadingSnapshotSteps: ['Taking off', 'Finding your place', 'Landing the snapshot'],
   },
@@ -202,6 +195,7 @@ const englishText: UiText = {
     sourcesLicense: 'License',
     sourcesReuseNote:
       'Search/place boundaries use OpenStreetMap Nominatim. The QR code reopens this Bee Around view; for formal reuse, review the linked GBIF dataset pages.',
+    sourcesClose: 'Close',
     openGbifDatasets: 'Open GBIF datasets page',
     printFooter:
       'Occurrence records, taxon names, counts, conservation signals, and top dataset metadata come from GBIF. Place search and boundaries use OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright). Scan the QR code or open this Bee Around view for dataset links, licenses, DOI details, and full attribution.',
@@ -230,10 +224,6 @@ const frenchText: UiText = {
     shareTitle: 'Copier un lien partageable vers cette affiche',
     pdf: 'PDF',
     pdfTitle: "Ouvrir la boîte de dialogue d'impression - choisir 'Enregistrer au format PDF'",
-    lockCard: 'Verrouiller la carte',
-    unlockCard: 'Déverrouiller la carte',
-    lockCardTitle: 'Verrouiller le contenu et la position de la carte',
-    unlockCardTitle: 'Déverrouiller la carte',
     loadingSnapshot: 'Chargement complet du lieu...',
     loadingSnapshotSteps: ['Décollage', 'Recherche du lieu', 'Atterrissage du portrait'],
   },
@@ -304,6 +294,7 @@ const frenchText: UiText = {
     sourcesLicense: 'Licence',
     sourcesReuseNote:
       "Les limites de recherche et de lieu utilisent OpenStreetMap Nominatim. Le code QR rouvre cette vue Bee Around ; pour une réutilisation formelle, consultez les pages GBIF des jeux de données liés.",
+    sourcesClose: 'Fermer',
     openGbifDatasets: 'Ouvrir la page des jeux de données GBIF',
     printFooter:
       "Les occurrences, noms de taxons, totaux, signaux de conservation et métadonnées des principaux jeux de données proviennent de GBIF. La recherche de lieu et les limites utilisent OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright). Scannez le code QR ou ouvrez cette vue Bee Around pour les liens vers les jeux de données, les licences, les DOI et l'attribution complète.",
@@ -332,10 +323,6 @@ const spanishText: UiText = {
     shareTitle: 'Copiar un enlace compartible a este póster',
     pdf: 'PDF',
     pdfTitle: "Abrir el diálogo de impresión - elegir 'Guardar como PDF'",
-    lockCard: 'Bloquear tarjeta',
-    unlockCard: 'Desbloquear tarjeta',
-    lockCardTitle: 'Bloquear contenido y posición de la tarjeta',
-    unlockCardTitle: 'Desbloquear tarjeta',
     loadingSnapshot: 'Cargando instantánea completa del lugar...',
     loadingSnapshotSteps: ['Despegando', 'Buscando el lugar', 'Aterrizando el retrato'],
   },
@@ -406,6 +393,7 @@ const spanishText: UiText = {
     sourcesLicense: 'Licencia',
     sourcesReuseNote:
       'Los límites de búsqueda y lugar usan OpenStreetMap Nominatim. El código QR vuelve a abrir esta vista de Bee Around; para reutilización formal, revisa las páginas enlazadas de conjuntos de datos de GBIF.',
+    sourcesClose: 'Cerrar',
     openGbifDatasets: 'Abrir la página de datasets de GBIF',
     printFooter:
       'Los registros de ocurrencias, nombres de taxones, recuentos, señales de conservación y metadatos de los principales conjuntos de datos provienen de GBIF. La búsqueda de lugares y los límites usan OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright). Escanea el código QR o abre esta vista de Bee Around para enlaces de datasets, licencias, DOI y atribución completa.',
@@ -434,10 +422,6 @@ const turkishText: UiText = {
     shareTitle: 'Bu poster için paylaşılabilir bağlantıyı kopyala',
     pdf: 'PDF',
     pdfTitle: "Tarayıcı yazdırma penceresini aç - 'PDF olarak kaydet'i seç",
-    lockCard: 'Kartı kilitle',
-    unlockCard: 'Kart kilidini aç',
-    lockCardTitle: 'Kart içeriğini ve konumunu kilitle',
-    unlockCardTitle: 'Kart kilidini aç',
     loadingSnapshot: 'Tam yer anlık görüntüsü yükleniyor...',
     loadingSnapshotSteps: ['Havalanılıyor', 'Yer bulunuyor', 'Portreye iniliyor'],
   },
@@ -508,6 +492,7 @@ const turkishText: UiText = {
     sourcesLicense: 'Lisans',
     sourcesReuseNote:
       'Arama/yer sınırları OpenStreetMap Nominatim kullanır. QR kodu bu Bee Around görünümünü yeniden açar; resmi yeniden kullanım için bağlantılı GBIF veri seti sayfalarını inceleyin.',
+    sourcesClose: 'Kapat',
     openGbifDatasets: 'GBIF veri setleri sayfasını aç',
     printFooter:
       'Oluşum kayıtları, takson adları, sayılar, koruma sinyalleri ve en önemli veri seti metadataları GBIF kaynaklıdır. Yer araması ve sınırlar OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright) kullanır. Veri seti bağlantıları, lisanslar, DOI ayrıntıları ve tam atıf için QR kodunu tarayın veya bu Bee Around görünümünü açın.',
@@ -536,10 +521,6 @@ const germanText: UiText = {
     shareTitle: 'Teilbaren Link zu diesem Poster kopieren',
     pdf: 'PDF',
     pdfTitle: "Druckdialog des Browsers öffnen - 'Als PDF speichern' wählen",
-    lockCard: 'Karte sperren',
-    unlockCard: 'Karte entsperren',
-    lockCardTitle: 'Inhalt und Position der Karte sperren',
-    unlockCardTitle: 'Karte entsperren',
     loadingSnapshot: 'Vollständiger Orts-Snapshot wird geladen...',
     loadingSnapshotSteps: ['Abheben', 'Ort finden', 'Snapshot landen'],
   },
@@ -610,6 +591,7 @@ const germanText: UiText = {
     sourcesLicense: 'Lizenz',
     sourcesReuseNote:
       'Such- und Ortsgrenzen nutzen OpenStreetMap Nominatim. Der QR-Code öffnet diese Bee Around Ansicht erneut; für formelle Wiederverwendung bitte die verlinkten GBIF-Datensatzseiten prüfen.',
+    sourcesClose: 'Schließen',
     openGbifDatasets: 'GBIF-Datensatzseite öffnen',
     printFooter:
       'Vorkommensnachweise, Taxonnamen, Zahlen, Schutzsignale und Metadaten der wichtigsten Datensätze stammen von GBIF. Ortssuche und Grenzen nutzen OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright). Scannen Sie den QR-Code oder öffnen Sie diese Bee Around Ansicht für Datensatzlinks, Lizenzen, DOI-Details und vollständige Attribution.',
@@ -638,10 +620,6 @@ const italianText: UiText = {
     shareTitle: 'Copia un link condivisibile a questo poster',
     pdf: 'PDF',
     pdfTitle: "Apri il dialogo di stampa - scegli 'Salva come PDF'",
-    lockCard: 'Blocca scheda',
-    unlockCard: 'Sblocca scheda',
-    lockCardTitle: 'Blocca contenuto e posizione della scheda',
-    unlockCardTitle: 'Sblocca scheda',
     loadingSnapshot: 'Caricamento snapshot completo del luogo...',
     loadingSnapshotSteps: ['Decollo', 'Cerco il luogo', 'Atterro il ritratto'],
   },
@@ -712,6 +690,7 @@ const italianText: UiText = {
     sourcesLicense: 'Licenza',
     sourcesReuseNote:
       'I confini di ricerca e luogo usano OpenStreetMap Nominatim. Il codice QR riapre questa vista Bee Around; per il riuso formale, consulta le pagine GBIF dei dataset collegati.',
+    sourcesClose: 'Chiudi',
     openGbifDatasets: 'Apri la pagina dei dataset GBIF',
     printFooter:
       "Record di occorrenza, nomi dei taxon, conteggi, segnali di conservazione e metadati dei principali dataset provengono da GBIF. Ricerca dei luoghi e confini usano OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright). Scansiona il codice QR o apri questa vista Bee Around per link ai dataset, licenze, dettagli DOI e attribuzione completa.",
@@ -740,10 +719,6 @@ const portugueseText: UiText = {
     shareTitle: 'Copiar um link compartilhável para este pôster',
     pdf: 'PDF',
     pdfTitle: "Abrir a caixa de diálogo de impressão - escolher 'Salvar como PDF'",
-    lockCard: 'Bloquear cartão',
-    unlockCard: 'Desbloquear cartão',
-    lockCardTitle: 'Bloquear conteúdo e posição do cartão',
-    unlockCardTitle: 'Desbloquear cartão',
     loadingSnapshot: 'Carregando instantâneo completo do lugar...',
     loadingSnapshotSteps: ['Decolando', 'Encontrando o lugar', 'Pousando o retrato'],
   },
@@ -814,6 +789,7 @@ const portugueseText: UiText = {
     sourcesLicense: 'Licença',
     sourcesReuseNote:
       'Limites de busca e lugar usam OpenStreetMap Nominatim. O código QR reabre esta visualização Bee Around; para reutilização formal, revise as páginas vinculadas dos conjuntos de dados do GBIF.',
+    sourcesClose: 'Fechar',
     openGbifDatasets: 'Abrir a página de conjuntos de dados do GBIF',
     printFooter:
       'Registros de ocorrência, nomes de táxons, contagens, sinais de conservação e metadados dos principais conjuntos de dados vêm do GBIF. Busca de lugar e limites usam OpenStreetMap Nominatim (© OpenStreetMap contributors, openstreetmap.org/copyright). Escaneie o código QR ou abra esta visualização Bee Around para links de conjuntos de dados, licenças, detalhes de DOI e atribuição completa.',

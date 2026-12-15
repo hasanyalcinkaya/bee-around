@@ -281,8 +281,8 @@ const tryGbif = async (
 //   photo", so species without one are not looked up again on every pass
 //   (on species-poor places that was dozens of requests per Regenerate).
 // • Failed lookups (network error, timeout, rate limit, server error) are
-//   evicted so the next pass retries them. This is what lets locked cards
-//   on a freshly opened share URL recover their image after a blip.
+//   evicted so the next pass retries them. This is what lets a freshly
+//   opened share URL recover an image after a blip.
 // • We deliberately do NOT accept an external AbortSignal. React Query
 //   cancels the parent query on every key change (e.g. toggling a source);
 //   if we propagated that, in-flight fetches would be aborted mid-walk and

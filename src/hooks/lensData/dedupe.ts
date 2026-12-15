@@ -17,7 +17,7 @@
  *   3. `thematicStripCards[*]` — themed strips, processed in array order;
  *                                first 2 non-empty survivors are the primary
  *                                tiles and the next 2 are kept as backup
- *                                candidates for post-lock 1x1 hole-filling.
+ *                                candidates for 1x1 hole-filling.
  *   4. `signatureSpeciesData`  — pool for the signature-species card.
  *                                Filtered against everything above so the
  *                                random pick never duplicates a species

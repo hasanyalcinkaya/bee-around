@@ -17,8 +17,7 @@ export type SpeciesImages = {
 }
 
 /**
- * Resolves images for every species shown by any of `posters` (the current
- * poster and the posters locked cards were captured from) in one query.
+ * Resolves images for every species shown by any of `posters` in one query.
  */
 export const useSpeciesImages = (
   posters: LensData[],
