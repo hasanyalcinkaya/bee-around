@@ -627,9 +627,7 @@ const renderLostSpecies = (
           role="img"
           aria-label={uiText.poster.lostAria(sp.commonName, sp.lastYear, sp.yearsSince)}
         >
-          <span className="bento-lost__gap-label" style={{ left: `${(last + 100) / 2}%` }}>
-            {gapText}
-          </span>
+          <span className="bento-lost__gap-label">{gapText}</span>
           <span className="bento-lost__base" style={{ width: `${first}%` }} />
           <span
             className="bento-lost__line"

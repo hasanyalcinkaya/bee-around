@@ -109,14 +109,14 @@
   position: relative;
   margin: auto 0.25rem 0;
   padding-top: 1rem;
-  height: 2.5rem;
+  height: 2.75rem;
 }
 
 .bento-lost__base,
 .bento-lost__line,
 .bento-lost__gap {
   position: absolute;
-  top: 1.5rem;
+  top: 1.75rem;
   height: 0;
   border-top: 2px solid rgb(var(--color-ink) / 0.85);
 }
@@ -133,20 +133,29 @@
   border-top-color: rgb(var(--color-ink-soft) / 0.6);
 }
 
+/* A small badge over the end of the timeline, right-aligned to "Today" so
+   it never runs past the card, however short the dashed gap is. */
 .bento-lost__gap-label {
   position: absolute;
-  top: 0.375rem;
-  transform: translateX(-50%);
+  top: 0;
+  right: -0.25rem;
+  max-width: calc(100% + 0.25rem);
+  padding: 0.0625rem 0.4375rem;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--color-surface-soft-alt));
   font-size: 0.625rem;
   font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
-  color: rgb(var(--color-ink-soft));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgb(var(--color-ink));
 }
 
 .bento-lost__dot,
 .bento-lost__now {
   position: absolute;
-  top: calc(1.5rem + 1px);
+  top: calc(1.75rem + 1px);
   transform: translate(-50%, -50%);
   border-radius: 50%;
 }
@@ -165,7 +174,7 @@
 
 .bento-lost__axis {
   position: absolute;
-  top: 2rem;
+  top: 2.25rem;
   transform: translateX(-50%);
   font-size: 0.5625rem;
   white-space: nowrap;

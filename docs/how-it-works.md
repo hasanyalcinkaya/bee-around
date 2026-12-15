@@ -283,7 +283,7 @@ This wide (2 × 1) card shows a species that was recorded in the place in the pa
 3. Up to 12 candidates are named; vertebrates rank first, then the most recorded. Of the top 6, species without a photo are skipped (a failed photo lookup is tried once more).
 4. A `year` facet for each kept species gives the card's timeline. A species whose year facet shows a record since the cutoff is dropped.
 
-The pool holds up to 3 species, best first. The first poster shows the first one and each Regenerate moves to the next. The card shows the photo in black and white with the last record year, the name, a timeline from a round year before the first record to today (solid between the first and last record, dashed since, a dot per year with records), and a "Seen it? Record it" link to iNaturalist's upload page, whose research-grade observations reach GBIF.
+The pool holds up to 3 species, best first. The first poster shows the first one and each Regenerate moves to the next. The card shows the photo in black and white with the last record year, the name, a timeline from a round year before the first record to today (solid between the first and last record, dashed since, a dot per year with records, and a "No record in N years" badge right-aligned above its end), and a "Seen it? Record it" link to iNaturalist's upload page, whose research-grade observations reach GBIF.
 
 The card always says "no record", never "gone": an absence of records can mean nobody looked, nobody published, or the records are not georeferenced. When the place has no such species, the card is not shown and the two species minis it would replace are shown instead.
 
