@@ -433,6 +433,8 @@ The notebook writes a full working output, but the app ships a slim runtime file
 
 The PDF button opens the browser print dialog. From there, choose Save as PDF or print normally. The poster is sized as a fixed grid, so exported versions keep the same card arrangement. Species photos are raster images; text, icons, QR code, and most layout graphics remain browser-rendered.
 
+Printing does not depend on the screen. On a narrow window the poster is first re-packed to its 6-column form, and the print stylesheet lays it out on a fixed A3 landscape sheet (420 × 297 mm). Phone browsers often ignore the requested page size and use their own paper; they then shrink that one sheet to fit instead of spreading a narrow poster over several pages. Some phone browsers also report the print as finished before they lay out the preview, so the page returns to its narrow poster only on the first touch, click, or key press after printing, and the A3 page rule is kept until the next print replaces it.
+
 ## Usage Monitoring
 
 The site uses [GoatCounter](https://www.goatcounter.com/), which is cookieless and stores no personal data. Besides page views, `src/lib/analytics.ts` sends a few anonymous events, each at most once per page load:
