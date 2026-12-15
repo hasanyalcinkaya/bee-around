@@ -186,6 +186,8 @@
 .bento-sources {
   display: grid;
   grid-template-columns: 1fr auto;
+  /* One row the height of the card, so the QR can fill it top to bottom. */
+  grid-template-rows: minmax(0, 1fr);
   align-items: stretch;
   column-gap: 1rem;
   padding: 1rem 1.125rem;
@@ -393,9 +395,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: end;
+  /* Square, as tall as the card's content: its top lines up with the
+     BeeAround logo and its bottom with the Sources button. */
+  align-self: stretch;
   justify-self: end;
-  width: min(8.5rem, 100%);
+  height: 100%;
   aspect-ratio: 1;
   min-width: 0;
   padding: 0.5rem;
