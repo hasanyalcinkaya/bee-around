@@ -20,7 +20,7 @@ Bee Around is honest about scope: it visualizes available GBIF-mediated records 
 - Uses public GBIF endpoints directly from the browser: `/v1/occurrence/search`, `/v1/species/{key}`, `/v1/species/{key}/media`, and `/v1/dataset/{uuid}`.
 - Uses image sources in this order: iNaturalist, Wikidata/Wikimedia Commons, then GBIF species media. Image credits and source links are shown when metadata is available.
 - Lets each Regenerate produce a new deterministic version of the same place using a poster seed. Shared URLs reopen the same place, seed, theme, and language.
-- Lets users switch between light and dark themes, switch interface/name language, and download the poster as a PDF file.
+- Lets users switch between light and dark themes, switch interface/name language, and export with the browser print/PDF flow.
 
 ## How The Poster Is Calculated
 
@@ -54,8 +54,8 @@ starts with a familiar question, "what does open biodiversity data say about
 this place?", and turns the answer into a compact visual poster.
 
 The poster format is intentionally playful and approachable. Regenerate gives
-another view of the same place, light and dark themes and language options make the output easier to adapt, and the PDF
-download turns a digital view into a physical outreach object. The QR code
+another view of the same place, light and dark themes and language options make the output easier to adapt, and the browser
+print/PDF flow turns a digital view into a physical outreach object. The QR code
 on the poster reopens the same generated state, so a classroom poster, event
 handout, or local display can still lead viewers back to the interactive version
 with sources, credits, GBIF species links, and method notes.
@@ -68,7 +68,7 @@ GBIF-mediated records for a place.
 The project emphasizes:
 
 - access: place-first exploration instead of query parameters first;
-- outreach: posters, QR links, themes, language options, and PDF download;
+- outreach: posters, QR links, themes, language options, and print/PDF export;
 - transparency: visible caveats, source links, licenses, and GBIF taxon links;
 - repeatability: seeded regeneration and stateful URLs;
 - public value: education, GBIF node communication, local biodiversity
@@ -85,7 +85,6 @@ v2 keeps the data pipeline of the original and reworks how the poster looks and 
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
 - **Landing page.** Visitors start from a search screen instead of a ready-made poster. Six species cards drift around the search with real worldwide GBIF counts and CC0 iNaturalist photos; Istanbul is the first suggested place. The landing page makes no API calls until a place is chosen.
 - **Not recorded in a long time.** A new wide card shows a species that was recorded in the place before but has no GBIF record there for 30 years: a black-and-white photo, the last record year, a timeline whose dashed tail is the years without a record, and a link to record it on iNaturalist. It says "no record", never "gone". Places without such a species show species cards instead.
-- **Direct PDF download.** The PDF button saves a file straight away instead of opening the print dialog, so there is no browser date, URL or page number on it. Every device gets the same 6-column poster with a one-line credit for GBIF, OpenStreetMap and the photos underneath. iNaturalist photos now prefer a Creative Commons licensed photo over an "all rights reserved" default, which also lets those photos into the PDF.
 - **No tracking.** The GoatCounter visitor counter and its usage events were removed; the site sends nothing but its data and image requests.
 
 ## Learn More

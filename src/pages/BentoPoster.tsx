@@ -77,8 +77,6 @@ function BentoPoster({
   // Printing always renders the canonical wide poster, whatever the screen is.
   const [forcePosterWide, setForcePosterWide] = useState(false)
   const pendingPrintRef = useRef(false)
-  const [isExportingPdf, setIsExportingPdf] = useState(false)
-  const gridWrapRef = useRef<HTMLDivElement>(null)
   const GRID_W = usePosterColumns(forcePosterWide)
   const languageMenuRef = useRef<HTMLDivElement | null>(null)
   const closeLanguageMenu = () => setIsLanguageMenuOpen(false)
@@ -222,53 +220,39 @@ function BentoPoster({
   }, [isLanguageMenuOpen])
 
   const handleDownloadPdf = () => {
-    if (isToolbarDisabled || isExportingPdf) return
-    // The PDF always holds the full 6-column poster. On a narrow viewport the
-    // poster is packed at 2 or 3 columns, so re-pack first; the effect below
-    // captures it once that layout has rendered.
-    pendingPrintRef.current = true
-    setIsExportingPdf(true)
-    setForcePosterWide(true)
+    if (isToolbarDisabled) return
+    // On a narrow viewport the poster is packed at 2 or 3 columns. Re-pack to
+    // the canonical width first and print from the effect below, once that
+    // layout has actually rendered.
+    if (GRID_W !== POSTER_GRID_W) {
+      pendingPrintRef.current = true
+      setForcePosterWide(true)
+      return
+    }
+    printPosterToPdf({
+      gridW: POSTER_GRID_W,
+      gridH: POSTER_GRID_H,
+      placeName,
+      seed,
+    })
   }
 
   useEffect(() => {
-    if (!pendingPrintRef.current || !isExportingPdf) return
+    if (!pendingPrintRef.current) return
     if (!forcePosterWide || shownView?.cols !== POSTER_GRID_W) return
-    // The export runs to the end even if this effect re-runs (StrictMode
-    // mounts effects twice in development); the ref keeps it to one run.
     pendingPrintRef.current = false
-    const finish = () => {
-      setIsExportingPdf(false)
+    const restoreNarrowLayout = () => {
       setForcePosterWide(false)
+      window.removeEventListener('afterprint', restoreNarrowLayout)
     }
-    const run = async () => {
-      // Let the re-packed cards settle before drawing them.
-      await new Promise((r) => setTimeout(r, 600))
-      const node = gridWrapRef.current
-      if (!node) return finish()
-      try {
-        const { downloadPosterPdf } = await import('../lib/downloadPosterPdf')
-        await downloadPosterPdf(node, { placeName })
-        finish()
-      } catch (error) {
-        // Fall back to the browser's own "Save as PDF".
-        console.error('PDF export failed, opening the print dialog', error)
-        setIsExportingPdf(false)
-        const restoreNarrowLayout = () => {
-          setForcePosterWide(false)
-          window.removeEventListener('afterprint', restoreNarrowLayout)
-        }
-        window.addEventListener('afterprint', restoreNarrowLayout)
-        printPosterToPdf({
-          gridW: POSTER_GRID_W,
-          gridH: POSTER_GRID_H,
-          placeName,
-          seed,
-        })
-      }
-    }
-    void run()
-  }, [isExportingPdf, forcePosterWide, shownView?.cols, placeName, seed])
+    window.addEventListener('afterprint', restoreNarrowLayout)
+    printPosterToPdf({
+      gridW: POSTER_GRID_W,
+      gridH: POSTER_GRID_H,
+      placeName,
+      seed,
+    })
+  }, [forcePosterWide, shownView?.cols, placeName, seed])
 
   return (
     <div className="bento-shell">
@@ -301,7 +285,7 @@ function BentoPoster({
           className="bento-toolbar__btn bento-toolbar__btn--pdf"
           aria-label={uiText.toolbar.pdf}
           onClick={handleDownloadPdf}
-          disabled={isToolbarDisabled || isExportingPdf}
+          disabled={isToolbarDisabled}
           title={uiText.toolbar.pdfTitle}
         >
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -379,10 +363,9 @@ function BentoPoster({
       </div>
 
       <div
-        ref={gridWrapRef}
         className={`bento-grid-wrap${isLoadingSnapshot ? ' bento-grid-wrap--loading' : ''}${
           shownView ? '' : ' bento-grid-wrap--empty'
-        }${isExportingPdf ? ' bento-grid-wrap--export' : ''}`}
+        }`}
       >
         <div
           className="bento-grid"
@@ -434,9 +417,6 @@ function BentoPoster({
             })}
           </AnimatePresence>
         </div>
-        {isExportingPdf && (
-          <p className="bento-export-footer">{uiText.poster.printFooter}</p>
-        )}
         {isLoadingSnapshot && (
           <div className="bento-grid-loading" role="status" aria-live="polite">
             <Loader
@@ -447,11 +427,6 @@ function BentoPoster({
           </div>
         )}
       </div>
-      {isExportingPdf && (
-        <div className="bento-grid-loading" role="status" aria-live="polite">
-          <Loader size={76} label={uiText.toolbar.pdfPreparing} />
-        </div>
-      )}
       <p className="bento-print-footer" aria-hidden="true">
         <span>{uiText.poster.printFooter}</span>
       </p>

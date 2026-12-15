@@ -319,7 +319,7 @@ Scientific names remain visible because common names may be missing, duplicated,
 
 Images are best-effort. For every species without an existing image, the app tries active image sources in priority order:
 
-1. iNaturalist: `/v1/taxa?per_page=10&rank=species&q={canonicalName}`. The result must exactly match the scientific name, or else its `matched_term` must (this finds species iNaturalist lists under a newer name, e.g. GBIF's *Aquila pomarina* is iNaturalist's *Clanga pomarina*), to avoid fuzzy mismatches. Uses `default_photo.medium_url` and `square_url` where available. If the default photo has no license code (all rights reserved), it fetches `/v1/taxa/{id}` and takes the first Creative Commons photo from `taxon_photos`, keeping the default if there is none.
+1. iNaturalist: `/v1/taxa?per_page=10&rank=species&q={canonicalName}`. The result must exactly match the scientific name, or else its `matched_term` must (this finds species iNaturalist lists under a newer name, e.g. GBIF's *Aquila pomarina* is iNaturalist's *Clanga pomarina*), to avoid fuzzy mismatches. Uses `default_photo.medium_url` and `square_url` where available.
 2. Wikidata/Wikimedia: SPARQL query for `P846` equal to the GBIF taxon key, then Wikidata entity `P18`, then Commons image metadata and thumbnails.
 3. GBIF: `/species/{key}/media?limit=1`, using the first item with `identifier` or `references`.
 
@@ -429,17 +429,7 @@ The notebook writes a full working output, but the app ships a slim runtime file
 
 ## Export And Print
 
-The PDF button downloads a file named `Bee Around - <place>.pdf`; there is no print dialog, so the browser adds no date, title, URL or page numbers.
-
-How it is made (`src/lib/downloadPosterPdf.ts`):
-
-1. The poster re-packs to its 6-column layout and renders off screen at the desktop width (1180 px of grid inside a 40 px canvas-coloured margin), whatever the window size. Phones and narrow windows download the same poster as a desktop. A small loader covers the screen meanwhile.
-2. Card animations are frozen in their settled state, and interactive pieces are left out: the photo-credit info buttons, the Sources button and panel, and the "Seen it? Record it" link.
-3. Every photo is fetched again as a cross-origin request (`cache: 'reload'`), because the copy the page already loaded was cached without CORS headers and cannot be read from script. A photo whose host does not allow cross-origin reads (older iNaturalist photos on `static.inaturalist.org`, for example) is left out, and its card shows its plain photo area.
-4. modern-screenshot draws the poster to an image at 2.5× and jsPDF puts it on one page the size of the poster. Both libraries load on the first click only.
-5. A single credit line sits under the poster: GBIF for the data, OpenStreetMap for place search, and the QR code for dataset licences and full photo credits.
-
-Text in the PDF is part of the image, so it cannot be selected. If the export fails, the button falls back to the browser print dialog (`src/lib/printPoster.ts` and `BentoPoster.print.css`), which still works with the browser's own Print command too.
+The PDF button opens the browser print dialog. From there, choose Save as PDF or print normally. The poster is sized as a fixed grid, so exported versions keep the same card arrangement. Species photos are raster images; text, icons, QR code, and most layout graphics remain browser-rendered.
 
 ## Usage Monitoring
 

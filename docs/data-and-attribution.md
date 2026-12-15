@@ -83,7 +83,7 @@ Place search comes from:
 https://nominatim.openstreetmap.org/search
 ```
 
-Nominatim provides the selected label, point, country code, and bounding box. Bee Around displays "© OpenStreetMap contributors" in the search results, linked to https://www.openstreetmap.org/copyright, and the credit line under the downloaded PDF poster (and the printed poster footer) includes the full `openstreetmap.org/copyright` URL. The selected boundary box becomes the default GBIF area filter.
+Nominatim provides the selected label, point, country code, and bounding box. Bee Around displays "© OpenStreetMap contributors" in the search results, linked to https://www.openstreetmap.org/copyright, and the printed poster footer includes the full `openstreetmap.org/copyright` URL. The selected boundary box becomes the default GBIF area filter.
 
 ### iNaturalist Images
 
@@ -97,8 +97,6 @@ https://api.inaturalist.org/v1/taxa
 ```
 
 Because iNaturalist search is fuzzy, Bee Around requires an exact scientific-name match before accepting the `default_photo`. It uses medium-size and square-size URLs instead of original-size assets.
-
-When the default photo is "all rights reserved" (it has no license code), Bee Around asks `/v1/taxa/{id}` for the taxon's other photos and uses the first one with a Creative Commons license instead. All-rights-reserved photos are kept only when the taxon has no openly licensed photo, or that extra lookup fails. Besides the licensing, this matters for the PDF download: all-rights-reserved photos are served from `static.inaturalist.org`, which does not allow the cross-origin reads the PDF needs, so such a photo is left out of the PDF.
 
 ### Wikidata And Wikimedia Commons Images
 
