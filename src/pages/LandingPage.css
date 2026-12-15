@@ -120,7 +120,7 @@
 }
 
 .landing__logo {
-  margin: 0 0 4.5rem;
+  margin: 0 0 3rem;
   line-height: 0;
 }
 
@@ -328,7 +328,7 @@
   }
   .landing::before { display: none; }
   .landing__subtitle { font-size: 0.9375rem; }
-  .landing__logo { margin-bottom: 2rem; }
+  .landing__logo { margin-bottom: 1.75rem; }
 
   .landing__cards {
     position: relative;
