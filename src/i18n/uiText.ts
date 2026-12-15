@@ -25,6 +25,7 @@ export type UiText = {
     shareTitle: string
     pdf: string
     pdfTitle: string
+    pdfPreparing: string
     loadingSnapshot: string
     loadingSnapshotSteps: string[]
   }
@@ -137,7 +138,8 @@ const englishText: UiText = {
     shareCopied: 'Link copied',
     shareTitle: 'Copy a shareable link to this exact poster',
     pdf: 'PDF',
-    pdfTitle: "Open the browser print dialog - choose 'Save as PDF'",
+    pdfTitle: 'Download the poster as a PDF',
+    pdfPreparing: 'Preparing your PDF...',
     loadingSnapshot: 'Loading full place snapshot...',
     loadingSnapshotSteps: ['Taking off', 'Finding your place', 'Landing the snapshot'],
   },
@@ -249,7 +251,8 @@ const frenchText: UiText = {
     shareCopied: 'Lien copié',
     shareTitle: 'Copier un lien partageable vers cette affiche',
     pdf: 'PDF',
-    pdfTitle: "Ouvrir la boîte de dialogue d'impression - choisir 'Enregistrer au format PDF'",
+    pdfTitle: 'Télécharger l’affiche en PDF',
+    pdfPreparing: 'Préparation du PDF...',
     loadingSnapshot: 'Chargement complet du lieu...',
     loadingSnapshotSteps: ['Décollage', 'Recherche du lieu', 'Atterrissage du portrait'],
   },
@@ -361,7 +364,8 @@ const spanishText: UiText = {
     shareCopied: 'Enlace copiado',
     shareTitle: 'Copiar un enlace compartible a este póster',
     pdf: 'PDF',
-    pdfTitle: "Abrir el diálogo de impresión - elegir 'Guardar como PDF'",
+    pdfTitle: 'Descargar el póster en PDF',
+    pdfPreparing: 'Preparando el PDF...',
     loadingSnapshot: 'Cargando instantánea completa del lugar...',
     loadingSnapshotSteps: ['Despegando', 'Buscando el lugar', 'Aterrizando el retrato'],
   },
@@ -473,7 +477,8 @@ const turkishText: UiText = {
     shareCopied: 'Bağlantı kopyalandı',
     shareTitle: 'Bu poster için paylaşılabilir bağlantıyı kopyala',
     pdf: 'PDF',
-    pdfTitle: "Tarayıcı yazdırma penceresini aç - 'PDF olarak kaydet'i seç",
+    pdfTitle: 'Posteri PDF olarak indir',
+    pdfPreparing: 'PDF hazırlanıyor...',
     loadingSnapshot: 'Tam yer anlık görüntüsü yükleniyor...',
     loadingSnapshotSteps: ['Havalanılıyor', 'Yer bulunuyor', 'Portreye iniliyor'],
   },
@@ -585,7 +590,8 @@ const germanText: UiText = {
     shareCopied: 'Link kopiert',
     shareTitle: 'Teilbaren Link zu diesem Poster kopieren',
     pdf: 'PDF',
-    pdfTitle: "Druckdialog des Browsers öffnen - 'Als PDF speichern' wählen",
+    pdfTitle: 'Poster als PDF herunterladen',
+    pdfPreparing: 'PDF wird erstellt...',
     loadingSnapshot: 'Vollständiger Orts-Snapshot wird geladen...',
     loadingSnapshotSteps: ['Abheben', 'Ort finden', 'Snapshot landen'],
   },
@@ -697,7 +703,8 @@ const italianText: UiText = {
     shareCopied: 'Link copiato',
     shareTitle: 'Copia un link condivisibile a questo poster',
     pdf: 'PDF',
-    pdfTitle: "Apri il dialogo di stampa - scegli 'Salva come PDF'",
+    pdfTitle: 'Scarica il poster in PDF',
+    pdfPreparing: 'Preparazione del PDF...',
     loadingSnapshot: 'Caricamento snapshot completo del luogo...',
     loadingSnapshotSteps: ['Decollo', 'Cerco il luogo', 'Atterro il ritratto'],
   },
@@ -809,7 +816,8 @@ const portugueseText: UiText = {
     shareCopied: 'Link copiado',
     shareTitle: 'Copiar um link compartilhável para este pôster',
     pdf: 'PDF',
-    pdfTitle: "Abrir a caixa de diálogo de impressão - escolher 'Salvar como PDF'",
+    pdfTitle: 'Baixar o pôster em PDF',
+    pdfPreparing: 'Preparando o PDF...',
     loadingSnapshot: 'Carregando instantâneo completo do lugar...',
     loadingSnapshotSteps: ['Decolando', 'Encontrando o lugar', 'Pousando o retrato'],
   },

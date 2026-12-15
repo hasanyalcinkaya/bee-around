@@ -1,17 +1,11 @@
 /**
- * printPosterToPdf — Track A poster export.
+ * printPosterToPdf — the print-dialog fallback for poster export.
  *
- * Uses the browser's native print pipeline to produce a high-fidelity
- * PDF via the user's "Save as PDF" destination. Text and inline SVG
- * stay vector; only raster images and the WebGL globe canvas are
- * rasterised, at whatever DPI the user picks in the print dialog.
- *
- * Why not html2canvas / jsPDF? Those rasterise the whole poster into
- * a single bitmap, which defeats "high resolution" and chokes on
- * modern CSS (grid, clamp, filters) and CORS-tainted images.
- *
- * Kept deliberately tiny and dependency-free so swapping in Track B
- * (Puppeteer) later doesn't touch the React tree.
+ * The PDF button normally downloads a file directly (downloadPosterPdf).
+ * If that fails, this opens the browser's print dialog with an A3
+ * landscape page instead, where the user can choose "Save as PDF". It
+ * also sets up the page for the browser's own Print command.
+ * Print styles live in BentoPoster.print.css.
  */
 
 export interface PrintPosterOptions {
