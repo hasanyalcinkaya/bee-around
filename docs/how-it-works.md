@@ -433,8 +433,6 @@ The notebook writes a full working output, but the app ships a slim runtime file
 
 The PDF button opens the browser print dialog. From there, choose Save as PDF or print normally. The poster is sized as a fixed grid, so exported versions keep the same card arrangement. Species photos are raster images; text, icons, QR code, and most layout graphics remain browser-rendered.
 
-On phones (a touch screen whose short side is at most 600 px, see `src/lib/isPhone.ts`) the PDF button opens an A4 portrait sheet instead: the same poster re-packed to 4 × 6 cells, shown as a scaled preview under a bar with Close, Share, and Save PDF. Save PDF opens the print menu with an A4 page. The sheet is laid out at a fixed 1000 px width, so a cell is as wide as on the A3 poster, and is scaled to 176 × 264 mm in print, which fits both A4 and US Letter (`src/pages/bento/BentoPoster.sheet.css`). The preview stays until it is closed, and the page rule stays until the next print, because phone browsers can report a print as finished before they lay out its preview. Share opens the phone's share sheet with the poster link, or copies the link where there is none. Tablets and computers print the A3 poster directly.
-
 ## Usage Monitoring
 
 The site uses [GoatCounter](https://www.goatcounter.com/), which is cookieless and stores no personal data. Besides page views, `src/lib/analytics.ts` sends a few anonymous events, each at most once per page load:

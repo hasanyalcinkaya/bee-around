@@ -5,7 +5,7 @@
  * assembled and packed by lib/posterLayout. A new poster is only shown once all of its data and
  * images are ready, so Regenerate swaps the whole poster at once.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import LanguageFlag from '../components/LanguageFlag'
 import { motion, AnimatePresence } from 'framer-motion'
 import CitySearch from '../components/CitySearch'
@@ -14,7 +14,6 @@ import { selectLensData, useLensPools } from '../hooks/useLensData'
 import { useSpeciesImages } from '../hooks/lensData/speciesImages'
 import type { Placement } from '../lib/gridPacker'
 import { printPosterToPdf } from '../lib/printPoster'
-import { isPhone } from '../lib/isPhone'
 import { usePosterColumns } from '../hooks/usePosterColumns'
 import {
   getUiText,
@@ -43,30 +42,6 @@ import './BentoPoster.css'
 // Only the first poster of a page load is timed: it is what someone opening
 // a shared link waits for, measured from the start of the page load.
 let firstPosterTimed = false
-
-/** Columns of the phone's A4 sheet: 4 × 6 cells is close to A4's shape. */
-const SHEET_GRID_W = 4
-/** The sheet's width in CSS px before it is scaled down; keep in step with
- * --sheet-width in BentoPoster.sheet.css. A cell is then as wide as on the
- * A3 poster, so the cards keep the poster's proportions. */
-const SHEET_WIDTH_PX = 1000
-const SHEET_SIDE_MARGIN_PX = 16
-
-const readSheetScale = () =>
-  Math.min(1, (window.innerWidth - SHEET_SIDE_MARGIN_PX * 2) / SHEET_WIDTH_PX)
-
-/** How far the sheet preview is scaled down to fit the window. */
-function useSheetScale(isOpen: boolean) {
-  const [scale, setScale] = useState(readSheetScale)
-  useEffect(() => {
-    if (!isOpen) return
-    const update = () => setScale(readSheetScale())
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
-  }, [isOpen])
-  return scale
-}
 
 /** A complete poster, ready to show. */
 type PosterView = {
@@ -107,14 +82,7 @@ function BentoPoster({
   // Printing always renders the canonical wide poster, whatever the screen is.
   const [forcePosterWide, setForcePosterWide] = useState(false)
   const pendingPrintRef = useRef(false)
-  // Phones print an A4 portrait sheet of 4 columns, shown first as a preview
-  // that stays until closed, so the print never depends on when a phone
-  // browser reports the print as finished.
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
-  const sheetScale = useSheetScale(isSheetOpen)
-  const GRID_W = usePosterColumns(
-    forcePosterWide ? POSTER_GRID_W : isSheetOpen ? SHEET_GRID_W : null,
-  )
+  const GRID_W = usePosterColumns(forcePosterWide)
   const languageMenuRef = useRef<HTMLDivElement | null>(null)
   const closeLanguageMenu = () => setIsLanguageMenuOpen(false)
   const selectLanguage = (language: UiLanguage) => {
@@ -267,56 +235,8 @@ function BentoPoster({
     }
   }, [isLanguageMenuOpen])
 
-  // Phones print an A4 sheet from a preview (see lib/isPhone), which can also
-  // share the poster link.
-  const [onPhone] = useState(isPhone)
-  const [linkCopied, setLinkCopied] = useState(false)
-  useEffect(() => {
-    if (!linkCopied) return
-    const timer = window.setTimeout(() => setLinkCopied(false), 2000)
-    return () => window.clearTimeout(timer)
-  }, [linkCopied])
-
-  const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `Bee Around - ${placeName}`, url: shareUrl })
-      } catch {
-        // Closing the share sheet rejects; nothing to do.
-      }
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(shareUrl)
-      setLinkCopied(true)
-    } catch {
-      // No clipboard access: the address bar still holds the link.
-    }
-  }
-
-  const openSheet = () => {
-    if (isToolbarDisabled) return
-    setIsLanguageMenuOpen(false)
-    setIsSheetOpen(true)
-    window.scrollTo(0, 0)
-  }
-
-  const printSheet = () => {
-    printPosterToPdf({
-      gridW: SHEET_GRID_W,
-      gridH: POSTER_GRID_AREA / SHEET_GRID_W,
-      placeName,
-      seed,
-      sheet: true,
-    })
-  }
-
   const handleDownloadPdf = () => {
     if (isToolbarDisabled) return
-    if (onPhone) {
-      openSheet()
-      return
-    }
     // On a narrow viewport the poster is packed at 2 or 3 columns. Re-pack to
     // the canonical width first and print from the effect below, once that
     // layout has actually rendered.
@@ -351,54 +271,7 @@ function BentoPoster({
   }, [forcePosterWide, shownView?.cols, placeName, seed])
 
   return (
-    <div
-      className={`bento-shell${isSheetOpen ? ' bento-shell--sheet' : ''}`}
-      style={isSheetOpen ? ({ '--sheet-scale': sheetScale } as CSSProperties) : undefined}
-    >
-      {isSheetOpen && (
-        <div className="bento-sheet-bar" role="toolbar" aria-label={uiText.toolbar.sheetTitle}>
-          <button
-            type="button"
-            className="bento-toolbar__icon-btn"
-            aria-label={uiText.toolbar.sheetClose}
-            title={uiText.toolbar.sheetClose}
-            onClick={() => setIsSheetOpen(false)}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-          <span className="bento-sheet-bar__title">{uiText.toolbar.sheetTitle}</span>
-          <button
-            type="button"
-            className="bento-toolbar__icon-btn"
-            aria-label={linkCopied ? uiText.toolbar.shareCopied : uiText.toolbar.share}
-            title={uiText.toolbar.shareTitle}
-            onClick={handleShare}
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              {linkCopied ? (
-                <path d="m5 12.5 4.5 4.5L19 7.5" />
-              ) : (
-                <>
-                  <path d="M12 15V4" />
-                  <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
-                  <path d="M8 11H6v9h12v-9h-2" />
-                </>
-              )}
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="bento-toolbar__btn bento-toolbar__btn--primary"
-            onClick={printSheet}
-            disabled={isLoadingSnapshot || shownView?.cols !== SHEET_GRID_W}
-          >
-            {uiText.toolbar.sheetPrint}
-          </button>
-        </div>
-      )}
-      {isSheetOpen && <p className="bento-sheet-hint">{uiText.toolbar.sheetHint}</p>}
+    <div className="bento-shell">
       <div className="bento-toolbar">
         <CitySearch
           selected={selectedPlace}
@@ -535,7 +408,7 @@ function BentoPoster({
               }
               const cardBody = (
                 <>
-                  {t.render({ disableTooltips: isLoadingSnapshot || isSheetOpen })}
+                  {t.render({ disableTooltips: isLoadingSnapshot })}
                 </>
               )
 

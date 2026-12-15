@@ -42,9 +42,8 @@ const subscribe = (onChange: () => void) => {
 
 const readServerColumns = () => POSTER_GRID_W
 
-/** `forced` pins the column count whatever the window, used while printing:
- * 6 for the A3 poster, 4 for the phone's A4 sheet. */
-export function usePosterColumns(forced: number | null): number {
+/** `forceWide` pins the poster to the canonical width, used while printing. */
+export function usePosterColumns(forceWide: boolean): number {
   const columns = useSyncExternalStore(subscribe, readColumns, readServerColumns)
-  return forced ?? columns
+  return forceWide ? POSTER_GRID_W : columns
 }
