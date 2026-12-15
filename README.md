@@ -83,6 +83,7 @@ v2 keeps the data pipeline of the original and reworks how the poster looks and 
 - **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
 - **Istanbul first.** First-time visitors see Istanbul.
+- **No tracking.** The GoatCounter visitor counter and its usage events were removed; the site sends nothing but its data and image requests.
 
 ## Learn More
 
