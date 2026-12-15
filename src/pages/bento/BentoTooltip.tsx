@@ -32,29 +32,21 @@ function BentoTooltip({
 }: BentoTooltipProps) {
   const triggerRef = useRef<HTMLSpanElement | null>(null)
   const panelRef = useRef<HTMLSpanElement | null>(null)
-  const closeTimerRef = useRef<number | null>(null)
   /** Pointer type of the press in progress. A tap is followed by emulated
    *  hover and focus, which must not open the panel before the tap toggles it. */
   const pressTypeRef = useRef<string | null>(null)
-  /** Opened by a tap: it stays open until the next tap, not until blur. */
+  /** Opened by a tap or click: it stays open until the next press, not
+   *  until the pointer leaves or focus moves. */
   const [isPinned, setIsPinned] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [portalRoot, setPortalRoot] = useState<Element | null>(null)
   const [position, setPosition] = useState<TooltipPosition | null>(null)
 
-  const clearCloseTimer = () => {
-    if (closeTimerRef.current === null) return
-    window.clearTimeout(closeTimerRef.current)
-    closeTimerRef.current = null
-  }
-
-  const scheduleClose = () => {
+  /** A hovered (not pinned) panel closes the moment the pointer leaves the
+   *  card. To reach the photo-source link in it, click the card to pin it. */
+  const closeUnlessPinned = () => {
     if (isPinned) return
-    clearCloseTimer()
-    closeTimerRef.current = window.setTimeout(() => {
-      setIsOpen(false)
-      closeTimerRef.current = null
-    }, 90)
+    setIsOpen(false)
   }
 
   const updatePosition = useCallback(() => {
@@ -92,11 +84,8 @@ function BentoTooltip({
     }
   }, [isOpen, updatePosition])
 
-  useLayoutEffect(() => () => clearCloseTimer(), [])
-
   useLayoutEffect(() => {
     if (!disabled) return
-    clearCloseTimer()
     const closeId = window.setTimeout(() => {
       setIsOpen(false)
       setIsPinned(false)
@@ -104,7 +93,7 @@ function BentoTooltip({
     return () => window.clearTimeout(closeId)
   }, [disabled])
 
-  // A tapped-open panel closes on a tap anywhere else, including the start of
+  // A pinned panel closes on a press anywhere else, including the start of
   // a scroll.
   useEffect(() => {
     if (!isPinned) return
@@ -120,7 +109,6 @@ function BentoTooltip({
 
   const openTooltip = () => {
     if (disabled) return
-    clearCloseTimer()
     setPortalRoot(
       triggerRef.current?.closest('.app-shell') ??
         (typeof document !== 'undefined' ? document.body : null),
@@ -133,7 +121,7 @@ function BentoTooltip({
   }
 
   const onHoverEnd = (event: ReactPointerEvent) => {
-    if (event.pointerType === 'mouse') scheduleClose()
+    if (event.pointerType === 'mouse') closeUnlessPinned()
   }
 
   const onFocus = () => {
@@ -144,7 +132,7 @@ function BentoTooltip({
   const onTap = () => {
     const pressType = pressTypeRef.current
     pressTypeRef.current = null
-    if (!pressType || pressType === 'mouse' || disabled) return
+    if (!pressType || disabled) return
     if (isPinned) {
       setIsOpen(false)
       setIsPinned(false)
@@ -166,9 +154,10 @@ function BentoTooltip({
             left: position?.left ?? -9999,
             top: position?.top ?? -9999,
             visibility: position ? 'visible' : 'hidden',
+            // A hover preview lets the pointer pass through; a pinned panel
+            // takes clicks so its link works.
+            pointerEvents: isPinned ? 'auto' : 'none',
           }}
-          onPointerEnter={onHoverStart}
-          onPointerLeave={onHoverEnd}
         >
           {panel}
         </span>,
@@ -189,7 +178,7 @@ function BentoTooltip({
         onPointerEnter={onHoverStart}
         onPointerLeave={onHoverEnd}
         onFocus={onFocus}
-        onBlur={scheduleClose}
+        onBlur={closeUnlessPinned}
         onClick={onTap}
       />
       {tooltip}
