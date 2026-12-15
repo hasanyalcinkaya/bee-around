@@ -6,6 +6,7 @@
  * images are ready, so Regenerate swaps the whole poster at once.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import LanguageFlag from '../components/LanguageFlag'
 import { motion, AnimatePresence } from 'framer-motion'
 import CitySearch from '../components/CitySearch'
 import Loader from '../components/Loader'
@@ -351,6 +352,7 @@ function BentoPoster({
                     disabled={isToolbarDisabled}
                     onClick={() => selectLanguage(option.code)}
                   >
+                    <LanguageFlag language={option.code} />
                     {option.label}
                   </button>
                 )

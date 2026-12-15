@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import LanguageFlag from './components/LanguageFlag'
 import BentoPoster from './pages/BentoPoster'
 import AboutPage from './pages/AboutPage'
 import LandingPage from './pages/LandingPage'
@@ -305,6 +306,7 @@ function AppHeaderControls({
                     setIsLanguageMenuOpen(false)
                   }}
                 >
+                  <LanguageFlag language={option.code} />
                   {option.label}
                 </button>
               )
