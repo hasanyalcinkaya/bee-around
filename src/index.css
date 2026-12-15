@@ -203,9 +203,15 @@ textarea {
   position: fixed;
   inset: 0 0 auto;
   z-index: 45;
-  height: var(--topbar-h, 4.25rem);
-  border-bottom: 1px solid rgb(var(--color-line) / 0.8);
-  background: rgb(var(--color-canvas) / 0.72);
+  height: calc(var(--topbar-h, 4.25rem) + 1.5rem);
+  background: linear-gradient(
+    to bottom,
+    rgb(var(--color-canvas) / 0.8) 0%,
+    rgb(var(--color-canvas) / 0.6) 65%,
+    rgb(var(--color-canvas) / 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 60%, transparent 100%);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   opacity: 0;
