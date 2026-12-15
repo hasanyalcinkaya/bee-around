@@ -73,7 +73,7 @@ The source workflow is:
 3. Fetch dataset metadata.
 4. Store visible summaries with title, occurrence count, DOI, publisher, and license when available.
 
-The poster surfaces GBIF/source branding and QR/share context. It does not list individual datasets: the v2 redesign removed the sources card's dataset panel. The dataset metadata stays in the data layer for future detail views.
+The sources card's **Sources** button opens a panel listing these datasets, each with its matching record count, publisher, DOI, and license, and a link to its GBIF dataset page.
 
 ### OpenStreetMap Nominatim
 
@@ -304,7 +304,7 @@ If no image is found, the card shows a placeholder but keeps the species identit
 
 ## Data Attribution
 
-The poster source card points to GBIF and includes a QR code back to the current Bee Around view. Species details link to GBIF species pages. Image details link to source pages where possible. The poster does not list individual datasets; follow the GBIF links for dataset DOIs, publishers, and licenses.
+The poster source card points to GBIF and includes a QR code back to the current Bee Around view. Species details link to GBIF species pages. Image details link to source pages where possible. Its Sources panel lists the top contributing datasets with DOI, publisher, and license when GBIF supplies them, each linking to the GBIF dataset page.
 
 For formal reuse, users should follow the licenses and citation guidance on:
 

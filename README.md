@@ -1,10 +1,10 @@
 # Bee Around
 
-![A Bee Around poster for Nairobi: a grid of cards showing species photos, record counts, seasonality, conservation status and data sources.](public/og.jpg)
+![A Bee Around poster for Istanbul: a grid of cards showing species photos, record counts, seasonality, conservation status and data sources.](public/og.jpg)
 
 **[Try it live →](https://hasanyalcinkaya.github.io/bee-around/)**
 
-> **v2.** This is a redesign of [the original Bee Around](https://github.com/enesdikmen/bee-around) by Enes Dikmen and Hasan Yalçınkaya: a clean card-based visual language, light and dark themes, and Istanbul as the starting place. The data pipeline is unchanged.
+> **v2.** This is a redesign of [the original Bee Around](https://github.com/enesdikmen/bee-around) by Enes Dikmen and Hasan Yalçınkaya. See [What changed in v2](#what-changed-in-v2).
 
 Bee Around turns open biodiversity records into playful, shareable portraits of places. Pick a city or country-scale place and the app builds a bento poster showing what GBIF records reveal there: species, seasonality, record types, conservation signals, comparison context, data sources, photo credits, and a QR-backed share link.
 
@@ -15,7 +15,7 @@ Bee Around is honest about scope: it visualizes available GBIF-mediated records 
 ## What It Does
 
 - Searches places with OpenStreetMap Nominatim, then asks GBIF for compact occurrence summaries for that area.
-- Builds a fixed 6 x 4 poster with a title card, total-record card, hero species, mini species cards, thematic species, seasonality and evidence mix, at-risk species, signature species, and sources/QR card.
+- Builds a fixed 6 x 4 poster with a title card (pinned top-left), total-record card, hero species, mini species cards, thematic species, seasonality and evidence mix, at-risk species, signature species, and sources/QR card (pinned bottom-right, with a Sources panel listing the top contributing GBIF datasets).
 - Uses public GBIF endpoints directly from the browser: `/v1/occurrence/search`, `/v1/species/{key}`, `/v1/species/{key}/media`, and `/v1/dataset/{uuid}`.
 - Uses image sources in this order: iNaturalist, Wikidata/Wikimedia Commons, then GBIF species media. Image credits and source links are shown when metadata is available.
 - Lets each Regenerate produce a new deterministic version of the same place using a poster seed. Shared URLs reopen the same place, seed, theme, and language.
@@ -73,6 +73,17 @@ The project emphasizes:
 - public value: education, GBIF node communication, local biodiversity
   conversation, and quick demonstrations of open data.
 
+## What Changed In v2
+
+v2 keeps the data pipeline of the original and reworks how the poster looks and behaves:
+
+- **Visual language.** Flat white cards with a thin border, photo-first species cards with an observation count on the image, and colour-coded taxonomy pills (kingdom, phylum, class). Self-hosted Inter for all text.
+- **Brand.** A new BeeAround logo set (mark, wordmark, horizontal and stacked lockups) in `public/brand/`, used in the header, the sources card, the About page, and the favicon.
+- **Two themes.** Light and dark replace the five themed skins, switched with one button.
+- **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
+- **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
+- **Istanbul first.** First-time visitors see Istanbul.
+
 ## Learn More
 
 - [How Bee Around works](docs/how-it-works.md)
@@ -81,12 +92,11 @@ The project emphasizes:
 
 ## Status
 
-[![Project Status: Inactive](https://www.repostatus.org/badges/latest/inactive.svg)](https://www.repostatus.org/#inactive)
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 
-Bee Around is complete and stable, but it is no longer actively developed. It
-runs entirely in the browser against public APIs, so it keeps working without
-maintenance — though an upstream API change could break it. Issues are open and
-the MIT license means anyone is free to fork it and carry it forward.
+v2 is actively developed. It runs entirely in the browser against public APIs,
+so an upstream API change could break it. Issues are open, and the MIT license
+means anyone is free to fork it.
 
 ## License
 
@@ -111,6 +121,10 @@ To build a production version:
 ```bash
 npm run build
 ```
+
+Pushing to `main` runs the tests, builds the site, and deploys it to GitHub
+Pages (`.github/workflows/deploy.yml`). The site is served under
+`/bee-around/`; set `BASE_PATH` to build for another path.
 
 ## Implementation Notes
 

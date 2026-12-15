@@ -54,7 +54,7 @@ The GBIF client allows up to 6 concurrent requests overall, including at most 3 
 
 A `429` pauses all new GBIF requests in that browser tab, including retries. The queue honors `Retry-After` (seconds or an HTTP date), or uses exponential backoff when that header is unavailable, with a small random delay to spread retries. Each rate-limit wave also doubles the spacing for the affected request type (search or metadata), up to 1 second. After the cooldown, every 6 successful responses shorten the spacing by 20% until it returns to the starting pace. Each request still has at most 3 retries for `429`. A server error (`5xx`) or dropped connection is retried once after 1 second; other errors are not retried. Other tabs and devices have independent queues, so this cannot eliminate every rate limit.
 
-Identical in-flight occurrence, species, and dataset requests share one promise. Successful occurrence facet responses are cached for 30 minutes; species and dataset metadata are cached in memory for the session. A caller cancelling its wait does not cancel a shared request still needed by another caller, such as URL lock restoration. Failed responses are not cached.
+Identical in-flight occurrence, species, and dataset requests share one promise. Successful occurrence facet responses are cached for 30 minutes; species and dataset metadata are cached in memory for the session. A caller cancelling its wait does not cancel a shared request still needed by another caller. Failed responses are not cached.
 
 The queue itself only changes request timing. It never alters query parameters, response order, candidate pools, seeds, or the URL format. No persistent occurrence cache or background refresh is introduced. Repeatability still depends on the same upstream data and calendar month, as described below.
 
@@ -256,9 +256,11 @@ The hook sorts by ratio descending, resolves metadata for the top 15, chooses a 
 
 ### Sources And QR
 
-The sources card shows Bee Around branding, GBIF branding, and a QR code for the current share URL. It is pinned to the bottom-right, and its content stays live so the QR code always matches the current poster state.
+The sources card shows the Bee Around logo, GBIF branding, and a QR code for the current share URL. It is pinned to the bottom-right.
 
-Top dataset metadata is fetched for the 3 largest `datasetKey` facet values:
+Its **Sources** button opens a panel (a native HTML popover, so it opens on click only and closes on Escape, the close button, or a click outside). The panel says what comes from GBIF and lists the top contributing datasets, each linking to its GBIF dataset page with its matching record count, publisher, DOI, and license. Creative Commons license URLs are shown as short names such as `CC BY 4.0`. The panel is left out of printed posters.
+
+Top dataset metadata is fetched for the 5 largest `datasetKey` facet values:
 
 ```text
 GET /dataset/{uuid}
@@ -301,40 +303,31 @@ Species candidates are built independently, then a single deduplication pass avo
 
 This is why a highly recorded species may be present in a lower-priority pool but not appear: it may already be visible elsewhere.
 
-## Regenerate, Seeds, And Pinned Cards
+## Regenerate, Seeds, And Layout
 
-`posterSeed` starts at 1 and increments when the user clicks Regenerate. Seeded choices use an FNV-1a hash and a mulberry32 pseudo-random generator. Given the same place, seed, language, and source data, the same poster choices should be reproduced.
+The poster is a pure function of two things: the place's data and one number, the poster seed. `posterSeed` starts at 1 and increments when the user clicks Regenerate; it is kept when the place changes. Seeded choices use an FNV-1a hash and a mulberry32 pseudo-random generator. Given the same place, seed, language, and source data, the same poster is reproduced.
 
 Regenerate can change:
 
 - selected species within candidate pools;
 - which thematic cards appear;
 - the signature species pick;
-- grid placement;
-- every card except the pinned title and sources cards.
+- grid placement of every card except the title and sources cards.
 
 It does not change the selected place or the underlying GBIF query area.
 
-In v2 people cannot lock cards from the interface: the per-card lock buttons were removed to keep the poster simple. The locking mechanism still exists underneath, because it pins the title and sources cards and restores links shared from the original version. The poster state (`src/lib/posterState.ts`) is the seed plus a list of fixed cards, each with:
+`src/lib/posterLayout.ts` builds the poster for a seed:
 
-- `slotId`
-- the seed its content came from
-- grid `x` and `y`, in a grid of `g` columns (6 unless the user acted on a narrower screen)
-
-A fixed card is either locked (kept across Regenerate until unlocked) or held (just unlocked, kept as it is until the next Regenerate, so the click never swaps the card). The title and sources cards start locked. A lock records the seed the visible content came from, which can be older than the current seed.
-
-The poster is a pure function of this state and the place's data (`src/lib/posterLayout.ts`):
-
-1. Fixed cards go first and are never dropped. Each is rebuilt from its own seed; the sources and sightings cards always show live content in their fixed place.
-2. Fresh cards for the current seed fill the remaining area in registry order, skipping slots and species already shown.
+1. The title card is pinned top-left and the sources card bottom-right, at every column count.
+2. The seed's cards fill the remaining area in registry order, skipping slots and species already shown. At 2 columns (phones), the hero, sightings, and seasonality cards take set rows so the wide cards are spread out.
 3. Backup cards, then invisible fillers, fill any gap, so the poster always has 24 cells.
-4. Packing honours every fixed position that fits. On a different column count, positions keep their offset from the nearest corner (sources stays bottom-right); a position that collides is placed freely instead. If fresh cards cannot fit around fixed ones, the largest is swapped for fillers, so the layout never fails.
+4. Packing never fails: if the cards cannot fit around the pinned ones, the largest is swapped for fillers until they do.
 
-Data is fetched once per place (`useLensPools`); the picks for any seed come from `selectLensData(pools, seed)`, which is pure. Images are resolved for the current seed and every fixed card's seed together. A new poster is shown only when all of its data is ready, so Regenerate and language changes swap the whole poster at once instead of updating card by card. The first poster of a place also waits for its photos, so a shared link opens complete; after that, photos not looked up yet fade in when they arrive.
+Data is fetched once per place (`useLensPools`); the picks for a seed come from `selectLensData(pools, seed)`, which is pure, so Regenerate makes no new place queries. A new poster is shown only when all of its data is ready, so Regenerate and language changes swap the whole poster at once instead of updating card by card. The first poster of a place also waits for its photos, so a shared link opens complete; after that, photos not looked up yet fade in when they arrive.
 
 ## Share URLs
 
-The app keeps the URL synchronized with poster state; the sources QR code is built from the same state, so both always match.
+The app keeps the URL synchronized with the place, seed, language, and theme; the sources QR code is built from the same values, so both always match.
 
 The `s=` parameter stores place and seed:
 
@@ -343,15 +336,7 @@ The `s=` parameter stores place and seed:
 
 Coordinates and bbox values are quantized to 1e-4 degrees. Radius is stored in tenths of a kilometer. Custom places are canonicalized so the original tab and reopened tab use the same geometry and therefore the same seeded selection keys.
 
-Fixed cards use `l=` (locked) and `h=` (held), each a list of:
-
-```text
-<slotId>_<x36>_<y36>_<seed36>,...
-```
-
-Absent `l=` means the default locks (title top-left, sources bottom-right). Empty `l=` means no locks at all. v2 never writes other locks itself, but it still restores them from older shared links. `g=` is the column count the positions refer to, left out when it is 6.
-
-The URL also stores `lang=` and `theme=`.
+The URL also stores `lang=` and `theme=` (`light` or `dark`). Other params are dropped.
 
 ## Precomputed Comparison Data
 
