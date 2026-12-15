@@ -250,7 +250,7 @@ img[src=""] { visibility: hidden; }
    as "working" without spinning like a generic throbber. */
 .brand-loader__mark {
   display: block;
-  aspect-ratio: 174 / 161;
+  aspect-ratio: 208 / 192;
   height: auto !important;
   background: rgb(var(--color-ink));
   mask: var(--brand-mark-url) center / contain no-repeat;

@@ -4,7 +4,9 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { motion } from 'framer-motion'
 
-const MARK_URL = `url("${import.meta.env.BASE_URL}brand/mark.svg")`
+// The round version of the mark: its outline is evenly balanced around its
+// centre, so it turns without wobbling.
+const MARK_URL = `url("${import.meta.env.BASE_URL}brand/mark-round.svg")`
 
 interface Props {
   size?: number

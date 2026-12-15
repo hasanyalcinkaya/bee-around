@@ -18,6 +18,11 @@ type TooltipPosition = {
 /** Time to cross from the card to its panel before the panel closes. */
 const HOVER_GAP_MS = 120
 
+/** Closes the panel that is open now, if any. Only one panel shows at a
+ *  time: opening another closes this one at once, so sweeping the pointer
+ *  across the poster never stacks panels while their close delay runs. */
+let closeOpenPanel: (() => void) | null = null
+
 type BentoTooltipProps = {
   className: string
   ariaLabel: string
@@ -131,6 +136,26 @@ function BentoTooltip({
     document.addEventListener('pointerdown', closeOnOutsidePress, true)
     return () => document.removeEventListener('pointerdown', closeOnOutsidePress, true)
   }, [isPinned])
+
+  const closeNow = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+    setIsOpen(false)
+    setIsPinned(false)
+  }, [])
+
+  // Register as the one open panel; let go of the slot when closing. A layout
+  // effect, so the previous panel is gone before the new one is painted.
+  useLayoutEffect(() => {
+    if (!isOpen) return
+    if (closeOpenPanel && closeOpenPanel !== closeNow) closeOpenPanel()
+    closeOpenPanel = closeNow
+    return () => {
+      if (closeOpenPanel === closeNow) closeOpenPanel = null
+    }
+  }, [isOpen, closeNow])
 
   const openTooltip = () => {
     if (disabled) return
