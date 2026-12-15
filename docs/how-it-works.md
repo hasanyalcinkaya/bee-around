@@ -144,7 +144,7 @@ The app sorts each pool by count descending, then taxon key ascending. It keeps 
 
 ### Mini Species
 
-Mini species cards use the remaining `topSpeciesData` entries after the hero. The fixed layout renders up to 7 mini cards when GBIF-derived candidates are available. Two extra mini slots are selected from underrepresented groups when available:
+Mini species cards use the remaining `topSpeciesData` entries after the hero. The fixed layout renders up to 7 mini cards (5 when the "not recorded in a long time" card is shown) when GBIF-derived candidates are available. Two extra mini slots are selected from underrepresented groups when available:
 
 - Reptile: `classKey=358`
 - Amphibian: `classKey=131`
@@ -262,6 +262,31 @@ overRepresentationRatio = localShare / globalShare
 
 The hook sorts by ratio descending, resolves metadata for the top 15, chooses a class-diverse pool of up to 3, and the card seeded-shuffles that pool to render one species. This is not an endemism claim. It is a "more represented here than globally in GBIF records" signal.
 
+### Not Recorded In A Long Time
+
+This wide (2 × 1) card shows a species that was recorded in the place in the past but has no GBIF record there for the last 30 years (`LOST_GAP_YEARS` in `src/lib/lostSpecies.ts`). The pool is built by `useLostSpecies` (`src/hooks/lensData/lostSpecies.ts`), at low queue priority:
+
+1. Old records, animal classes only (birds, mammals, amphibians, lizards and snakes, turtles, insects, arachnids, ray-finned fish, snails). Plant lists in old datasets are full of crops, which read as nonsense on this card.
+
+   ```text
+   GET /occurrence/search?limit=0&year=1700,<cutoff - 1>
+     &classKey=212&classKey=359&… &facet=speciesKey&facetLimit=200
+   ```
+
+2. Species with at least 5 records before the cutoff are asked about again for the years since, filtered by key in chunks of 100. Any species missing from that answer has no recent record.
+
+   ```text
+   GET /occurrence/search?limit=0&year=<cutoff>,<this year>
+     &speciesKey=…&speciesKey=…&facet=speciesKey
+   ```
+
+3. Up to 12 candidates are named; vertebrates rank first, then the most recorded. Of the top 6, species without a photo are skipped (a failed photo lookup is tried once more).
+4. A `year` facet for each kept species gives the card's timeline. A species whose year facet shows a record since the cutoff is dropped.
+
+The pool holds up to 3 species, best first. The first poster shows the first one and each Regenerate moves to the next. The card shows the photo in black and white with the last record year, the name, a timeline from a round year before the first record to today (solid between the first and last record, dashed since, a dot per year with records), and a "Seen it? Record it" link to iNaturalist's upload page, whose research-grade observations reach GBIF.
+
+The card always says "no record", never "gone": an absence of records can mean nobody looked, nobody published, or the records are not georeferenced. When the place has no such species, the card is not shown and the two species minis it would replace are shown instead.
+
 ### Sources And QR
 
 The sources card shows the Bee Around logo, GBIF branding, and a QR code for the current share URL. It is pinned to the bottom-right.
@@ -308,6 +333,7 @@ Species candidates are built independently, then a single deduplication pass avo
 2. At-risk pool: removes species already claimed, then claims survivors.
 3. Thematic cards: removes claimed species; first 2 surviving themes claim their first species. Up to 2 more themes are kept as backup.
 4. Signature species: removes species claimed above.
+5. Not recorded in a long time: removes species claimed above, including the signature pool.
 
 This is why a highly recorded species may be present in a lower-priority pool but not appear: it may already be visible elsewhere.
 
@@ -320,6 +346,7 @@ Regenerate can change:
 - selected species within candidate pools;
 - which thematic cards appear;
 - the signature species pick;
+- the "not recorded in a long time" species;
 - grid placement of every card except the title and sources cards.
 
 It does not change the selected place or the underlying GBIF query area.

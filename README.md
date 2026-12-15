@@ -16,7 +16,7 @@ Bee Around is honest about scope: it visualizes available GBIF-mediated records 
 
 - Opens on a landing page: the logo, one line on what to do, a place search with example places, and species cards drifting around it. Shared links skip it and open their poster directly.
 - Searches places with OpenStreetMap Nominatim, then asks GBIF for compact occurrence summaries for that area.
-- Builds a fixed 6 x 4 poster with a title card (pinned top-left), total-record card, hero species, mini species cards, thematic species, seasonality and evidence mix, at-risk species, signature species, and sources/QR card (pinned bottom-right, with a Sources panel listing the top contributing GBIF datasets).
+- Builds a fixed 6 x 4 poster with a title card (pinned top-left), total-record card, hero species, mini species cards, thematic species, seasonality and evidence mix, at-risk species, signature species, a "not recorded in a long time" species with its record timeline, and sources/QR card (pinned bottom-right, with a Sources panel listing the top contributing GBIF datasets).
 - Uses public GBIF endpoints directly from the browser: `/v1/occurrence/search`, `/v1/species/{key}`, `/v1/species/{key}/media`, and `/v1/dataset/{uuid}`.
 - Uses image sources in this order: iNaturalist, Wikidata/Wikimedia Commons, then GBIF species media. Image credits and source links are shown when metadata is available.
 - Lets each Regenerate produce a new deterministic version of the same place using a poster seed. Shared URLs reopen the same place, seed, theme, and language.
@@ -43,7 +43,7 @@ GET https://api.gbif.org/v1/occurrence/search
 
 Country-scale bounding boxes, defined as at least 20 degrees of latitude or 40 degrees of longitude, use `country=XX` instead of latitude/longitude ranges when an ISO-2 country code is available.
 
-The poster also makes smaller facet queries for species-selection pools, IUCN buckets, threatened species, thematic species, and signature species. Details are in [How Bee Around works](docs/how-it-works.md) and [Data and attribution](docs/data-and-attribution.md).
+The poster also makes smaller facet queries for species-selection pools, IUCN buckets, threatened species, thematic species, signature species, and species not recorded in a long time. Details are in [How Bee Around works](docs/how-it-works.md) and [Data and attribution](docs/data-and-attribution.md).
 
 ## Why Bee Around Exists
 
@@ -84,6 +84,7 @@ v2 keeps the data pipeline of the original and reworks how the poster looks and 
 - **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
 - **Landing page.** Visitors start from a search screen instead of a ready-made poster. Six species cards drift around the search with real worldwide GBIF counts and CC0 iNaturalist photos; Istanbul is the first suggested place. The landing page makes no API calls until a place is chosen.
+- **Not recorded in a long time.** A new wide card shows a species that was recorded in the place before but has no GBIF record there for 30 years: a black-and-white photo, the last record year, a timeline whose dashed tail is the years without a record, and a link to record it on iNaturalist. It says "no record", never "gone". Places without such a species show species cards instead.
 - **No tracking.** The GoatCounter visitor counter and its usage events were removed; the site sends nothing but its data and image requests.
 
 ## Learn More

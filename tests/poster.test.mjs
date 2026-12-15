@@ -115,3 +115,24 @@ test('on a phone the wide cards are spread out', () => {
   const pinned = desktop.filter((c) => c.pinXY).map((c) => c.slotId)
   assert.deepEqual(pinned, ['title', 'sources'], 'wider grids pin only the corners')
 })
+
+test('the wide lost-species card takes two minis\' cells and the poster stays full', () => {
+  const tiles = posterFor(1)
+  const minis = tiles.main.filter((t) => t.slotId.startsWith('mini-'))
+  const others = tiles.main.filter((t) => !t.slotId.startsWith('mini-'))
+  tiles.main = [
+    ...others.slice(0, 3),
+    tile('lost-species', 2, 1, { speciesIds: ['lost-1'] }),
+    ...minis.slice(0, 5),
+    ...others.slice(3),
+  ]
+  for (const cols of [2, 3, 6]) {
+    const cards = layout.assemblePosterCards(cols, tiles)
+    const result = layout.layoutPoster(cards, cols, 1)
+    assertFullLayout(result, cols)
+    const lostCard = rowOf(result, 'lost-species')
+    assert.ok(lostCard, `lost-species shown at ${cols} columns`)
+    assert.equal(lostCard.w, 2)
+    assert.equal(cards.filter((c) => c.id.startsWith('filler-')).length, 0)
+  }
+})

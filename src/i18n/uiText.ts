@@ -86,6 +86,12 @@ export type UiText = {
     evidenceLabels: Record<string, string>
     otherSources: (count: number) => string
     atRiskRibbon: (category: string) => string
+    lostKicker: string
+    lostLastRecord: string
+    lostYearsSince: (years: number) => string
+    lostToday: string
+    lostCta: string
+    lostAria: (name: string, lastYear: number, years: number) => string
     signatureRibbon: (ratio: string) => string
     sources: string
     sourcesAttributionAria: string
@@ -198,6 +204,12 @@ const englishText: UiText = {
     },
     otherSources: (count) => `${count} other source${count === 1 ? '' : 's'}`,
     atRiskRibbon: (category) => `At risk - ${category}`,
+    lostKicker: 'Not recorded in a long time',
+    lostLastRecord: 'Last record',
+    lostYearsSince: (years) => `No record in ${years} years`,
+    lostToday: 'Today',
+    lostCta: 'Seen it? Record it',
+    lostAria: (name, lastYear, years) => `${name}: last recorded here in ${lastYear}, no record in ${years} years`,
     signatureRibbon: (ratio) => `Signature - ${ratio}`,
     sources: 'Sources',
     sourcesAttributionAria: 'Attribution details',
@@ -304,6 +316,12 @@ const frenchText: UiText = {
     },
     otherSources: (count) => `${count} autre source${count === 1 ? '' : 's'}`,
     atRiskRibbon: (category) => `Menacé - ${category}`,
+    lostKicker: 'Pas observé depuis longtemps',
+    lostLastRecord: 'Dernière donnée',
+    lostYearsSince: (years) => `Aucune donnée depuis ${years} ans`,
+    lostToday: 'Aujourd’hui',
+    lostCta: 'Vous l’avez vu ? Signalez-le',
+    lostAria: (name, lastYear, years) => `${name} : dernière donnée ici en ${lastYear}, aucune depuis ${years} ans`,
     signatureRibbon: (ratio) => `Signature - ${ratio}`,
     sources: 'Sources',
     sourcesAttributionAria: "Détails d'attribution",
@@ -410,6 +428,12 @@ const spanishText: UiText = {
     },
     otherSources: (count) => `${count} otra fuente${count === 1 ? '' : 's'}`,
     atRiskRibbon: (category) => `En riesgo - ${category}`,
+    lostKicker: 'Sin registros desde hace tiempo',
+    lostLastRecord: 'Último registro',
+    lostYearsSince: (years) => `Sin registros desde hace ${years} años`,
+    lostToday: 'Hoy',
+    lostCta: '¿Lo has visto? Regístralo',
+    lostAria: (name, lastYear, years) => `${name}: último registro aquí en ${lastYear}, sin registros desde hace ${years} años`,
     signatureRibbon: (ratio) => `Firma - ${ratio}`,
     sources: 'Fuentes',
     sourcesAttributionAria: 'Detalles de atribución',
@@ -516,6 +540,12 @@ const turkishText: UiText = {
     },
     otherSources: (count) => `${count} diğer kaynak`,
     atRiskRibbon: (category) => `Risk altında - ${category}`,
+    lostKicker: 'Uzun süredir görülmeyen',
+    lostLastRecord: 'Son kayıt',
+    lostYearsSince: (years) => `${years} yıldır kayıt yok`,
+    lostToday: 'Bugün',
+    lostCta: 'Görürsen kaydet',
+    lostAria: (name, lastYear, years) => `${name}: burada son kayıt ${lastYear}, ${years} yıldır kayıt yok`,
     signatureRibbon: (ratio) => `İmza - ${ratio}`,
     sources: 'Kaynaklar',
     sourcesAttributionAria: 'Atıf ayrıntıları',
@@ -622,6 +652,12 @@ const germanText: UiText = {
     },
     otherSources: (count) => `${count} weitere Quelle${count === 1 ? '' : 'n'}`,
     atRiskRibbon: (category) => `Gefährdet - ${category}`,
+    lostKicker: 'Lange nicht gemeldet',
+    lostLastRecord: 'Letzter Nachweis',
+    lostYearsSince: (years) => `Seit ${years} Jahren kein Nachweis`,
+    lostToday: 'Heute',
+    lostCta: 'Gesehen? Melde es',
+    lostAria: (name, lastYear, years) => `${name}: letzter Nachweis hier ${lastYear}, seit ${years} Jahren keiner`,
     signatureRibbon: (ratio) => `Signatur - ${ratio}`,
     sources: 'Quellen',
     sourcesAttributionAria: 'Attributionsdetails',
@@ -728,6 +764,12 @@ const italianText: UiText = {
     },
     otherSources: (count) => `${count} ${count === 1 ? 'altra fonte' : 'altre fonti'}`,
     atRiskRibbon: (category) => `A rischio - ${category}`,
+    lostKicker: 'Non segnalato da tempo',
+    lostLastRecord: 'Ultimo dato',
+    lostYearsSince: (years) => `Nessun dato da ${years} anni`,
+    lostToday: 'Oggi',
+    lostCta: 'L’hai visto? Segnalalo',
+    lostAria: (name, lastYear, years) => `${name}: ultimo dato qui nel ${lastYear}, nessuno da ${years} anni`,
     signatureRibbon: (ratio) => `Firma - ${ratio}`,
     sources: 'Fonti',
     sourcesAttributionAria: 'Dettagli di attribuzione',
@@ -834,6 +876,12 @@ const portugueseText: UiText = {
     },
     otherSources: (count) => `${count} outra fonte${count === 1 ? '' : 's'}`,
     atRiskRibbon: (category) => `Em risco - ${category}`,
+    lostKicker: 'Sem registros há muito tempo',
+    lostLastRecord: 'Último registro',
+    lostYearsSince: (years) => `Sem registros há ${years} anos`,
+    lostToday: 'Hoje',
+    lostCta: 'Viu? Registre',
+    lostAria: (name, lastYear, years) => `${name}: último registro aqui em ${lastYear}, sem registros há ${years} anos`,
     signatureRibbon: (ratio) => `Assinatura - ${ratio}`,
     sources: 'Fontes',
     sourcesAttributionAria: 'Detalhes de atribuição',

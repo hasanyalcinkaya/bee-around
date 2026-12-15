@@ -48,6 +48,20 @@ export type SpeciesCard = {
   popularity?: number
 }
 
+/** A species recorded in the place long ago, with no record in recent years. */
+export type LostSpeciesCard = SpeciesCard & {
+  /** Years with records in the place, oldest first. */
+  recordYears: { year: number; count: number }[]
+  firstYear: number
+  lastYear: number
+  /** Whole years since the last record. */
+  yearsSince: number
+  /** Left end of the card's timeline. */
+  timelineStart: number
+  /** Right end of the card's timeline: the current year. */
+  timelineEnd: number
+}
+
 export type ThematicStripCard = {
   id: 'inSeason' | 'smallWonders' | 'nightCreatures'
   kicker: string

@@ -27,6 +27,8 @@ import {
   useTopSpeciesPools,
   type TopSpeciesPools,
 } from './lensData/topSpecies'
+import { useLostSpecies } from './lensData/lostSpecies'
+import type { LostSpeciesCard } from '../types/lens'
 import {
   useLiveSignatureSpecies,
   type SignatureSpeciesCard,
@@ -53,6 +55,7 @@ export type LensPools = {
   thematic: ThematicPools
   conservation: ConservationPools
   signatureSpeciesData: SignatureSpeciesCard[]
+  lostSpeciesData: LostSpeciesCard[]
 }
 
 /** Seeded picks for one poster. Pure: the same pools and seed give the same data. */
@@ -63,6 +66,7 @@ export const selectLensData = (pools: LensPools, seed: number): LensData =>
     thematicStripCards: selectThematicStripCards(pools.thematic, pools.placeId, seed),
     conservationSnapshot: selectConservationSnapshot(pools.conservation, pools.placeId, seed),
     signatureSpeciesData: pools.signatureSpeciesData,
+    lostSpeciesData: pools.lostSpeciesData,
   })
 
 export const useLensPools = (
@@ -239,6 +243,11 @@ export const useLensPools = (
     isReady: isSignatureReady,
   } = useLiveSignatureSpecies(activePlace, commonNameLanguage)
 
+  const { lostSpeciesData, isReady: isLostReady } = useLostSpecies(
+    activePlace,
+    commonNameLanguage,
+  )
+
   const isFacetsReady =
     !activePlace || facetsQuery.isSuccess || facetsQuery.isError
   const isTaxonLabelsReady =
@@ -254,7 +263,8 @@ export const useLensPools = (
     conservation.isReady &&
     isTaxonLabelsReady &&
     isDatasetsReady &&
-    isSignatureReady
+    isSignatureReady &&
+    isLostReady
 
   return useMemo(
     () => ({
@@ -265,7 +275,8 @@ export const useLensPools = (
       thematic,
       conservation,
       signatureSpeciesData,
+      lostSpeciesData,
     }),
-    [isReady, activePlace?.id, summary, top, thematic, conservation, signatureSpeciesData],
+    [isReady, activePlace?.id, summary, top, thematic, conservation, signatureSpeciesData, lostSpeciesData],
   )
 }

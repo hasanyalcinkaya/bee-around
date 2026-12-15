@@ -38,6 +38,7 @@ export const useSpeciesImages = (
       data.thematicStripCards.forEach((card) => collect(card.species))
       collect(data.conservationSnapshot.threatenedSpecies)
       collect(data.signatureSpeciesData)
+      collect(data.lostSpeciesData)
     }
     return Array.from(map.values()).sort((a, b) => a.speciesKey - b.speciesKey)
   }, [posters])
@@ -158,6 +159,7 @@ export const useSpeciesImages = (
         threatenedSpecies: data.conservationSnapshot.threatenedSpecies.map(applyImage),
       },
       signatureSpeciesData: data.signatureSpeciesData.map(applyImage),
+      lostSpeciesData: data.lostSpeciesData.map(applyImage),
     }),
     [applyImage],
   )

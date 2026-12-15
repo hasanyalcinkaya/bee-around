@@ -26,6 +26,7 @@ import { SPECIES_MINI_COUNT } from '../data/lensSelection'
 import { IMAGE_SOURCE_LABELS } from '../api/speciesImage'
 import TitlePlaceName from './bento/TitlePlaceName'
 import type {
+  LostSpeciesCard,
   DatasetSummary,
   ImageCredit,
   SpeciesCard,
@@ -33,6 +34,7 @@ import type {
   ThreatenedSpecies,
 } from '../types/lens'
 import type { SignatureSpeciesCard } from '../hooks/lensData/signatureSpecies'
+import { timelinePercent } from '../lib/lostSpecies'
 import { QRCodeSVG } from 'qrcode.react'
 import BentoTooltip from './bento/BentoTooltip'
 // NOTE: ~36 MB JSON; bundled into the main chunk for now. When this card
@@ -212,7 +214,7 @@ const imageCreditTitle = (
   return parts.join(' · ')
 }
 
-type SpeciesInfoCard = SpeciesCard | ThreatenedSpecies | SignatureSpeciesCard
+type SpeciesInfoCard = SpeciesCard | ThreatenedSpecies | SignatureSpeciesCard | LostSpeciesCard
 
 const formatCount = (count: number | undefined, language: UiLanguage) =>
   typeof count === 'number' ? count.toLocaleString(language) : null
@@ -566,6 +568,115 @@ const renderSpeciesMini = (
   </>
 )
 
+/** Where "Seen it? Record it" sends people: iNaturalist's upload page, whose
+ *  research-grade observations reach GBIF. */
+const INATURALIST_UPLOAD_URL = 'https://www.inaturalist.org/observations/upload'
+
+/** Labels under the timeline closer than this (in % of its width) collide;
+ *  the first-record label is dropped then. */
+const LOST_LABEL_GAP = 14
+
+/**
+ * "Not recorded in a long time": a black-and-white photo with the last
+ * record year on it; the name; a timeline from the first record to today
+ * whose dashed tail is the years without one; and a call to record it.
+ */
+const renderLostSpecies = (
+  sp: LostSpeciesCard,
+  { uiText, disableTooltips }: { uiText: UiText; disableTooltips: boolean },
+) => {
+  const t = { start: sp.timelineStart, end: sp.timelineEnd }
+  const at = (year: number) => timelinePercent(t, year)
+  const last = at(sp.lastYear)
+  const maxCount = Math.max(...sp.recordYears.map((r) => r.count), 1)
+  const yearLabel = (year: number) => String(year)
+  const labels: { key: string; left: number; text: string }[] = [
+    { key: 'start', left: 0, text: yearLabel(t.start) },
+  ]
+  const first = at(sp.firstYear)
+  if (sp.firstYear !== sp.lastYear && first - 0 >= LOST_LABEL_GAP && last - first >= LOST_LABEL_GAP) {
+    labels.push({ key: 'first', left: first, text: yearLabel(sp.firstYear) })
+  }
+  if (last >= LOST_LABEL_GAP && 100 - last >= LOST_LABEL_GAP) {
+    labels.push({ key: 'last', left: last, text: yearLabel(sp.lastYear) })
+  }
+  labels.push({ key: 'end', left: 100, text: uiText.poster.lostToday })
+  const gapText = uiText.poster.lostYearsSince(sp.yearsSince)
+  return (
+    <>
+      <div className="bento-lost__media">
+        {renderSpeciesImage({
+          src: sp.imageUrl,
+          alt: sp.commonName,
+          className: 'bento-lost__img',
+          uiText,
+        })}
+        <span className="bento-lost__year">
+          <small>{uiText.poster.lostLastRecord}</small>
+          {sp.lastYear}
+        </span>
+      </div>
+      <div className="bento-lost__body">
+        <span className="bento-lost__kicker">{uiText.poster.lostKicker}</span>
+        <span className="bento-lost__name">{sp.commonName}</span>
+        {sp.commonName !== (sp.canonicalName ?? sp.scientificName) && (
+          <span className="bento-lost__sci">{sp.canonicalName ?? sp.scientificName}</span>
+        )}
+        <div
+          className="bento-lost__timeline"
+          role="img"
+          aria-label={uiText.poster.lostAria(sp.commonName, sp.lastYear, sp.yearsSince)}
+        >
+          <span className="bento-lost__gap-label" style={{ left: `${(last + 100) / 2}%` }}>
+            {gapText}
+          </span>
+          <span className="bento-lost__base" style={{ width: `${first}%` }} />
+          <span
+            className="bento-lost__line"
+            style={{ left: `${first}%`, width: `${Math.max(last - first, 0)}%` }}
+          />
+          <span className="bento-lost__gap" style={{ left: `${last}%` }} />
+          {sp.recordYears.map((r) => {
+            const size = 0.3125 + 0.25 * Math.sqrt(r.count / maxCount)
+            return (
+              <span
+                key={r.year}
+                className="bento-lost__dot"
+                style={{ left: `${at(r.year)}%`, width: `${size}rem`, height: `${size}rem` }}
+              />
+            )
+          })}
+          <span className="bento-lost__now" />
+          {labels.map((l) => (
+            <span
+              key={l.key}
+              className={`bento-lost__axis bento-lost__axis--${l.key}`}
+              style={{ left: `${l.left}%` }}
+            >
+              {l.text}
+            </span>
+          ))}
+        </div>
+        <a
+          className="bento-lost__cta"
+          href={INATURALIST_UPLOAD_URL}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {uiText.poster.lostCta} <span aria-hidden="true">→</span>
+          <span className="bento-lost__cta-source">iNaturalist</span>
+        </a>
+      </div>
+      {renderSpeciesInfoButton(sp, {
+        uiText,
+        className: 'bento-species-info--lost',
+        contextLine: gapText,
+        disabled: disableTooltips,
+      })}
+    </>
+  )
+}
+
 // ───────────────────────────────────────────────────────────────────────────
 // Comparison precompute — lookup helpers for the "how this place compares"
 // card. The notebook produces one row per curated city/country; here we
@@ -905,12 +1016,40 @@ export const CARD_DEFS: CardDef[] = [
     },
   },
 
+  // Not recorded in a long time — one species with old records in the place
+  // and none for LOST_GAP_YEARS. Wide, so the timeline can tell the story;
+  // when the place has none, the species minis take the two cells instead.
+  {
+    type: 'lostSpecies',
+    size: { w: 2, h: 1 },
+    className: 'bento-card bento-card--lost',
+    build: ({ data, contentSeed, uiText }) => {
+      const pool = data.lostSpeciesData
+      if (pool.length === 0) return []
+      // Pool order is best first (vertebrates, then most recorded), so the
+      // first poster shows the strongest story and Regenerate walks the rest.
+      const sp = pool[Math.abs(contentSeed - 1) % pool.length]
+      if (!sp) return []
+      return [
+        {
+          id: 'lost-species',
+          slotId: 'lost-species',
+          speciesIds: [sp.id],
+          render: ({ disableTooltips = false } = {}) =>
+            renderLostSpecies(sp, { uiText, disableTooltips }),
+        },
+      ]
+    },
+  },
+
   {
     type: 'speciesMini',
     size: { w: 1, h: 1 },
     className: 'bento-card bento-card--mini',
     build: ({ data, language, uiText }) => {
-      return data.topSpeciesData.slice(1, 1 + SPECIES_MINI_COUNT).map((sp, idx) => ({
+      // The lost-species card takes two of the minis' cells when it shows.
+      const count = SPECIES_MINI_COUNT - (data.lostSpeciesData.length > 0 ? 2 : 0)
+      return data.topSpeciesData.slice(1, 1 + count).map((sp, idx) => ({
         id: `sp-${sp.id}`,
         slotId: `mini-${idx}`,
         speciesIds: [sp.id],

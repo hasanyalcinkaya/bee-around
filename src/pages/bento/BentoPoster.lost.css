@@ -1,0 +1,212 @@
+/* "Not recorded in a long time": photo left, story right. The photo is in
+   black and white so the card reads as a memory next to the colour ones. */
+.bento-card--lost {
+  flex-direction: row;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.bento-lost__media {
+  position: relative;
+  flex: 0 0 40%;
+  overflow: hidden;
+  background: rgb(var(--color-surface-soft-alt));
+}
+
+.bento-lost__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.65) 100%);
+  pointer-events: none;
+}
+
+.bento-lost__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.05);
+}
+
+.bento-lost__year {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.625rem;
+  z-index: 1;
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-lost__year small {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.bento-lost__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.875rem 1rem 0.75rem;
+}
+
+.bento-lost__kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: rgb(var(--color-ink-soft));
+}
+
+.bento-lost__kicker::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.bento-lost__name {
+  margin-top: 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: rgb(var(--color-ink));
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.bento-lost__sci {
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  font-style: italic;
+  color: rgb(var(--color-ink-soft));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The timeline: solid while there were records, dashed since. */
+.bento-lost__timeline {
+  position: relative;
+  margin: auto 0.25rem 0;
+  padding-top: 1rem;
+  height: 2.5rem;
+}
+
+.bento-lost__base,
+.bento-lost__line,
+.bento-lost__gap {
+  position: absolute;
+  top: 1.5rem;
+  height: 0;
+  border-top: 2px solid rgb(var(--color-ink) / 0.85);
+}
+
+.bento-lost__base {
+  left: 0;
+  border-top-width: 1px;
+  border-top-color: rgb(var(--color-line));
+}
+
+.bento-lost__gap {
+  right: 0;
+  border-top-style: dashed;
+  border-top-color: rgb(var(--color-ink-soft) / 0.6);
+}
+
+.bento-lost__gap-label {
+  position: absolute;
+  top: 0.375rem;
+  transform: translateX(-50%);
+  font-size: 0.625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgb(var(--color-ink-soft));
+}
+
+.bento-lost__dot,
+.bento-lost__now {
+  position: absolute;
+  top: calc(1.5rem + 1px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.bento-lost__dot {
+  background: rgb(var(--color-ink));
+}
+
+.bento-lost__now {
+  left: 100%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid rgb(var(--color-ink-soft));
+  background: rgb(var(--color-surface));
+}
+
+.bento-lost__axis {
+  position: absolute;
+  top: 2rem;
+  transform: translateX(-50%);
+  font-size: 0.5625rem;
+  white-space: nowrap;
+  color: rgb(var(--color-ink-soft));
+  font-variant-numeric: tabular-nums;
+}
+
+.bento-lost__axis--start { transform: none; }
+.bento-lost__axis--end { transform: translateX(-100%); }
+
+/* The card's details tooltip covers the photo only, so the link stays
+   clickable. */
+.bento-species-info--lost {
+  right: 60%;
+}
+
+.bento-lost__cta {
+  position: relative;
+  z-index: 4;
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: rgb(var(--color-ink));
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.bento-lost__cta:hover,
+.bento-lost__cta:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bento-lost__cta-source {
+  font-weight: 500;
+  color: rgb(var(--color-ink-soft));
+}
+
+@media print {
+  .bento-lost__cta { display: none; }
+}

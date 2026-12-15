@@ -22,6 +22,9 @@
  *                                Filtered against everything above so the
  *                                random pick never duplicates a species
  *                                already shown elsewhere on the poster.
+ *   5. `lostSpeciesData`       — pool for the "not recorded in a long time"
+ *                                card. Rarely overlaps (no recent records),
+ *                                filtered all the same.
  *
  * Adding a new lens: insert it into the chain at the right priority and
  * make sure the hook returns multiple candidates so dedup can fall
@@ -71,8 +74,13 @@ export const dedupeSpeciesAcrossLenses = (data: LensData): LensData => {
     (sp) => !claimed.has(sp.id),
   )
 
+  const lostSpeciesData = data.lostSpeciesData.filter(
+    (sp) => !claimed.has(sp.id) && !signatureSpeciesData.some((s) => s.id === sp.id),
+  )
+
   return {
     ...data,
+    lostSpeciesData,
     conservationSnapshot: {
       ...data.conservationSnapshot,
       threatenedSpecies,

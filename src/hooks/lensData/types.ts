@@ -2,6 +2,7 @@ import type {
   BreakdownItem,
   ConservationSnapshot,
   DatasetSummary,
+  LostSpeciesCard,
   SpeciesCard,
   ThematicStripCard,
 } from '../../types/lens'
@@ -47,4 +48,8 @@ export type LensData = LensSummary & {
    *  random from this list. Empty while loading, undersampled, or
    *  fully claimed by higher-priority lenses. */
   signatureSpeciesData: SignatureSpeciesCard[]
+  /** Species with old records and none in the last decades. A small pool;
+   *  the "not recorded in a long time" card picks one with the seed. Empty
+   *  hides the card. */
+  lostSpeciesData: LostSpeciesCard[]
 }

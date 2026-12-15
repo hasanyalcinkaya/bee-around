@@ -236,6 +236,17 @@ Eligibility:
 
 The card text such as `12x` means "this species' share of local GBIF records is about 12 times its share of the global GBIF baseline used by the app."
 
+### Not Recorded In A Long Time
+
+A species qualifies when, inside the place's query area:
+
+- it has at least 5 GBIF records from before the cutoff year (this year minus 30);
+- it has no record from the cutoff year to now;
+- it belongs to one of the animal classes listed in [How Bee Around works](how-it-works.md#not-recorded-in-a-long-time);
+- a photo of it is available from the image sources.
+
+`55 yıldır kayıt yok` / `No record in 55 years` is this year minus the year of the last record. It is a statement about GBIF records in the query area, not about the species: it does not mean the species is locally extinct.
+
 ### Peer Comparison Percentiles
 
 Peer comparisons come from `comparison_precompute.json`. Rows are split into city and country cohorts. Percentile formula:
@@ -338,5 +349,6 @@ A Bee Around poster is a convenient visual summary. It is not a replacement for 
 - IUCN categories in GBIF records are useful signals, but they do not prove current local conservation status, population size, breeding status, or management priority.
 - Bounding-box area is approximate and may include water, surrounding suburbs, or neighboring landscapes.
 - Image availability, author metadata, and licensing vary heavily by source.
+- "Not recorded in a long time" means no GBIF record in the query area, not local extinction. Old records may come from one historical collection; recent observations may exist but be unpublished, private, or outside the area.
 
 Bee Around is best read as an invitation: it helps people notice patterns, ask better questions, and follow links back to the open biodiversity data network.
