@@ -58,7 +58,7 @@ const rowOf = (result, slotId) => {
 }
 
 test('title is pinned top-left and sources bottom-right at every width', () => {
-  for (const cols of [2, 3, 6]) {
+  for (const cols of [2, 3, 4, 6]) {
     const cards = layout.assemblePosterCards(cols, posterFor(1))
     const result = layout.layoutPoster(cards, cols, 1)
     assertFullLayout(result, cols)
@@ -126,7 +126,7 @@ test('the wide lost-species card takes two minis\' cells and the poster stays fu
     ...minis.slice(0, 5),
     ...others.slice(3),
   ]
-  for (const cols of [2, 3, 6]) {
+  for (const cols of [2, 3, 4, 6]) {
     const cards = layout.assemblePosterCards(cols, tiles)
     const result = layout.layoutPoster(cards, cols, 1)
     assertFullLayout(result, cols)

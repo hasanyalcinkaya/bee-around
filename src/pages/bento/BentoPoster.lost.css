@@ -54,6 +54,7 @@
 }
 
 .bento-lost__body {
+  container-type: inline-size;
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
@@ -173,6 +174,12 @@
 }
 
 .bento-lost__axis--start { transform: none; }
+
+/* On a narrow card the first-record year would collide with the axis start;
+   its dot stays. */
+@container (max-width: 15rem) {
+  .bento-lost__axis--first { display: none; }
+}
 .bento-lost__axis--end { transform: translateX(-100%); }
 
 /* The card's details tooltip covers the photo only, so the link stays

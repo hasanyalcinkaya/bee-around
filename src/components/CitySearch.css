@@ -66,6 +66,12 @@
   }
 }
 
+@media (max-width: 720px) {
+  .city-search {
+    flex-basis: 7.5rem;
+  }
+}
+
 @media (max-width: 520px) {
   .city-search {
     flex-basis: 100%;

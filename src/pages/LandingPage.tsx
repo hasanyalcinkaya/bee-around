@@ -61,7 +61,12 @@ export default function LandingPage({ language, suggestions, onSelect }: Props) 
                   />
                   <span className="bento-media__count">
                     {EYE_ICON}
-                    {uiText.poster.observations(compact.format(sp.occurrences), sp.occurrences)}
+                    <span className="landing__count-long">
+                      {uiText.poster.observations(compact.format(sp.occurrences), sp.occurrences)}
+                    </span>
+                    <span className="landing__count-short" aria-hidden="true">
+                      {compact.format(sp.occurrences)}
+                    </span>
                   </span>
                 </div>
                 <div className="bento-mini__body">

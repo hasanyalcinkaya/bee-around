@@ -166,6 +166,18 @@ img[src=""] { visibility: hidden; }
     left: 0.875rem;
     right: 0.875rem;
     max-width: none;
+    /* Clears the brand pill (its tagline is hidden below 1100px). */
+    padding-left: 10rem;
+  }
+
+  /* The download button keeps only its icon so the actions fit one row. */
+  .bento-toolbar__btn--pdf {
+    width: 2.5rem;
+    padding: 0;
+  }
+
+  .bento-toolbar__btn--pdf .bento-toolbar__label {
+    display: none;
   }
 }
 
@@ -355,7 +367,6 @@ img[src=""] { visibility: hidden; }
     top: 0.75rem;
     justify-content: flex-end;
     gap: 0.375rem;
-    padding-left: 12rem;
   }
 
   .bento-grid {
@@ -455,6 +466,15 @@ img[src=""] { visibility: hidden; }
   .bento-toolbar__btn--pdf .bento-toolbar__label {
     display: none;
   }
+}
+
+/* The landing and About pages show only the theme and language buttons:
+   they stay in the top-right corner at every width. */
+.bento-toolbar.app-header-controls {
+  left: auto;
+  padding-left: 0;
+  justify-content: flex-end;
+  align-items: center;
 }
 
 /* Padding tiles keep the rectangle whole with no holes. */

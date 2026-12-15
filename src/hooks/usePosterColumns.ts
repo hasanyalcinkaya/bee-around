@@ -7,7 +7,7 @@ import { POSTER_GRID_W } from '../lib/posterGrid'
  * The packer accepts any grid width and no tile is wider than 2 cells, so the
  * same tile set re-packs at 2 or 3 columns without becoming unplaceable. Total
  * area is fixed at POSTER_GRID_AREA, so rows are simply area / columns and stay
- * whole at 6, 3 and 2.
+ * whole at 6, 4, 3 and 2.
  *
  * Narrower is not automatically better: the old mobile layout rendered 6
  * columns across a fixed 820px canvas, so each card was already ~137px wide and
@@ -17,7 +17,10 @@ import { POSTER_GRID_W } from '../lib/posterGrid'
  */
 const COLUMN_BREAKPOINTS = [
   { query: '(max-width: 520px)', columns: 2 },
-  { query: '(max-width: 720px)', columns: 3 },
+  { query: '(max-width: 820px)', columns: 3 },
+  // Between tablet and desktop, six columns squeeze the text cards; four
+  // keep every card about as wide as on a laptop.
+  { query: '(max-width: 1180px)', columns: 4 },
 ] as const
 
 const readColumns = (): number => {

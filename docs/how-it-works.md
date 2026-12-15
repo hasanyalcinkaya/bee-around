@@ -353,6 +353,8 @@ It does not change the selected place or the underlying GBIF query area.
 
 `src/lib/posterLayout.ts` builds the poster for a seed:
 
+The poster always has 24 cells; only the column count follows the window: 6 columns above 1180 px, 4 up to 1180 px, 3 up to 820 px, and 2 on phones (520 px and below). Print always uses 6.
+
 1. The title card is pinned top-left and the sources card bottom-right, at every column count.
 2. The seed's cards fill the remaining area in registry order, skipping slots and species already shown. At 2 columns (phones), the hero, sightings, and seasonality cards take set rows so the wide cards are spread out.
 3. Backup cards, then invisible fillers, fill any gap, so the poster always has 24 cells.
