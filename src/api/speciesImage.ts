@@ -193,20 +193,46 @@ const tryWikidata = async (
 
 // ── iNaturalist ───────────────────────────────────────────────────
 
+interface InatPhoto {
+  id?: number
+  medium_url?: string
+  url?: string
+  square_url?: string
+  attribution?: string
+  license_code?: string | null
+}
+
 interface InatTaxaResponse {
   results: Array<{
+    id?: number
     name: string
     /** The name the query matched, e.g. an older synonym of `name`. */
     matched_term?: string
-    default_photo?: {
-      id?: number
-      medium_url?: string
-      url?: string
-      square_url?: string
-      attribution?: string
-      license_code?: string | null
-    }
+    default_photo?: InatPhoto
   }>
+}
+
+interface InatTaxonResponse {
+  results: Array<{ taxon_photos?: Array<{ photo?: InatPhoto }> }>
+}
+
+/**
+ * A taxon's default photo can be "all rights reserved" (no license code).
+ * Those are served from static.inaturalist.org, which also refuses
+ * cross-origin reads, so they could not go into the downloaded PDF either.
+ * Look through the taxon's other photos for the first openly licensed one.
+ */
+const openlyLicensedInatPhoto = async (
+  taxonId: number,
+  signal?: AbortSignal,
+): Promise<InatPhoto | undefined> => {
+  const data = await fetchJson<InatTaxonResponse>(
+    `https://api.inaturalist.org/v1/taxa/${taxonId}`,
+    signal,
+  )
+  return data?.results?.[0]?.taxon_photos
+    ?.map((entry) => entry.photo)
+    .find((photo) => photo?.license_code && (photo.medium_url || photo.url))
 }
 
 const tryInat = async (
@@ -224,10 +250,14 @@ const tryInat = async (
   )
   const target = scientificName.trim().toLowerCase()
   const exactly = (value?: string) => value?.trim().toLowerCase() === target
-  const photo = (
+  const taxon =
     data?.results?.find((r) => exactly(r.name)) ??
     data?.results?.find((r) => exactly(r.matched_term))
-  )?.default_photo
+  let photo = taxon?.default_photo
+  if (photo && !photo.license_code && taxon?.id) {
+    // If this extra lookup fails (rate limit, network), keep the default.
+    photo = (await openlyLicensedInatPhoto(taxon.id, signal).catch(() => undefined)) ?? photo
+  }
   // Prefer medium-size assets for rectangular cards and keep the square
   // version for small cropped tiles so PDF exports never embed originals.
   const url = photo?.medium_url || photo?.url || photo?.square_url

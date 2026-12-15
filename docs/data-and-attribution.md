@@ -98,6 +98,8 @@ https://api.inaturalist.org/v1/taxa
 
 Because iNaturalist search is fuzzy, Bee Around requires an exact scientific-name match before accepting the `default_photo`. It uses medium-size and square-size URLs instead of original-size assets.
 
+When the default photo is "all rights reserved" (it has no license code), Bee Around asks `/v1/taxa/{id}` for the taxon's other photos and uses the first one with a Creative Commons license instead. All-rights-reserved photos are kept only when the taxon has no openly licensed photo, or that extra lookup fails. Besides the licensing, this matters for the PDF download: all-rights-reserved photos are served from `static.inaturalist.org`, which does not allow the cross-origin reads the PDF needs, so such a photo is left out of the PDF.
+
 ### Wikidata And Wikimedia Commons Images
 
 Wikidata/Wikimedia Commons is the second image source. The app:

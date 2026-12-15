@@ -319,7 +319,7 @@ Scientific names remain visible because common names may be missing, duplicated,
 
 Images are best-effort. For every species without an existing image, the app tries active image sources in priority order:
 
-1. iNaturalist: `/v1/taxa?per_page=10&rank=species&q={canonicalName}`. The result must exactly match the scientific name, or else its `matched_term` must (this finds species iNaturalist lists under a newer name, e.g. GBIF's *Aquila pomarina* is iNaturalist's *Clanga pomarina*), to avoid fuzzy mismatches. Uses `default_photo.medium_url` and `square_url` where available.
+1. iNaturalist: `/v1/taxa?per_page=10&rank=species&q={canonicalName}`. The result must exactly match the scientific name, or else its `matched_term` must (this finds species iNaturalist lists under a newer name, e.g. GBIF's *Aquila pomarina* is iNaturalist's *Clanga pomarina*), to avoid fuzzy mismatches. Uses `default_photo.medium_url` and `square_url` where available. If the default photo has no license code (all rights reserved), it fetches `/v1/taxa/{id}` and takes the first Creative Commons photo from `taxon_photos`, keeping the default if there is none.
 2. Wikidata/Wikimedia: SPARQL query for `P846` equal to the GBIF taxon key, then Wikidata entity `P18`, then Commons image metadata and thumbnails.
 3. GBIF: `/species/{key}/media?limit=1`, using the first item with `identifier` or `references`.
 

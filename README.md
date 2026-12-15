@@ -85,7 +85,7 @@ v2 keeps the data pipeline of the original and reworks how the poster looks and 
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
 - **Landing page.** Visitors start from a search screen instead of a ready-made poster. Six species cards drift around the search with real worldwide GBIF counts and CC0 iNaturalist photos; Istanbul is the first suggested place. The landing page makes no API calls until a place is chosen.
 - **Not recorded in a long time.** A new wide card shows a species that was recorded in the place before but has no GBIF record there for 30 years: a black-and-white photo, the last record year, a timeline whose dashed tail is the years without a record, and a link to record it on iNaturalist. It says "no record", never "gone". Places without such a species show species cards instead.
-- **Direct PDF download.** The PDF button saves a file straight away instead of opening the print dialog, so there is no browser date, URL or page number on it. Every device gets the same 6-column poster with a one-line credit for GBIF, OpenStreetMap and the photos underneath.
+- **Direct PDF download.** The PDF button saves a file straight away instead of opening the print dialog, so there is no browser date, URL or page number on it. Every device gets the same 6-column poster with a one-line credit for GBIF, OpenStreetMap and the photos underneath. iNaturalist photos now prefer a Creative Commons licensed photo over an "all rights reserved" default, which also lets those photos into the PDF.
 - **No tracking.** The GoatCounter visitor counter and its usage events were removed; the site sends nothing but its data and image requests.
 
 ## Learn More
