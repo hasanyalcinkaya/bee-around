@@ -257,15 +257,33 @@
 }
 
 /* Positions, as a share of the page: the middle column stays clear for the
-   hero. --t varies the drift so the cards never move in step. */
-.landing__card--1 { --x: 4%;  --y: 8%;  --r: -8deg; --t: 9s; }
-.landing__card--2 { --x: 12%; --y: 42%; --r: 5deg;  --t: 11s; }
-.landing__card--3 { --x: 5%;  --y: 72%; --r: -4deg; --t: 10s; }
-/* Right-hand cards are placed by their right edge so they never leave the
-   screen, whatever the card width. */
-.landing__card--4 { --x: calc(96% - var(--card-w)); --y: 7%;  --r: 7deg;  --t: 10s; }
-.landing__card--5 { --x: calc(99% - var(--card-w)); --y: 40%; --r: -6deg; --t: 12s; }
-.landing__card--6 { --x: calc(93% - var(--card-w)); --y: 71%; --r: -7deg; --t: 11s; }
+   hero. --t varies the drift so the cards never move in step. Each right-hand
+   card mirrors the left-hand card across from it: --inset is its distance
+   from the page edge on both sides. Right-hand cards are placed by their
+   right edge so they never leave the screen, whatever the card width. */
+.landing__card--1 { --inset: 6%;  --x: var(--inset); --y: 8%;  --r: -8deg; --t: 9s; }
+.landing__card--2 { --inset: 13%; --x: var(--inset); --y: 42%; --r: 5deg;  --t: 11s; }
+.landing__card--3 { --inset: 7%;  --x: var(--inset); --y: 72%; --r: -4deg; --t: 10s; }
+.landing__card--4 { --inset: 6%;  --x: calc(100% - var(--inset) - var(--card-w)); --y: 8%;  --r: 7deg;  --t: 10s; }
+.landing__card--5 { --inset: 13%; --x: calc(100% - var(--inset) - var(--card-w)); --y: 42%; --r: -6deg; --t: 12s; }
+.landing__card--6 { --inset: 7%;  --x: calc(100% - var(--inset) - var(--card-w)); --y: 72%; --r: -7deg; --t: 11s; }
+
+/* Narrower windows: the middle pair moves out so it clears the search bar. */
+@media (max-width: 1320px) {
+  .landing__card--2,
+  .landing__card--5 { --inset: 7%; }
+}
+
+/* Below 1100px every card hugs the edge, and below 1000px the middle pair
+   goes (it would sit on the search bar). */
+@media (max-width: 1100px) {
+  .landing .landing__card { --inset: 3%; }
+}
+
+@media (max-width: 1000px) {
+  .landing__card--2,
+  .landing__card--5 { display: none; }
+}
 
 /* The short count (number only) replaces "4.5M observations" on narrow cards. */
 .landing__count-short { display: none; }
