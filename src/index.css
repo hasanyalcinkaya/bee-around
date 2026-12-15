@@ -797,17 +797,17 @@ textarea {
 }
 
 .about-card h1.about-hero-logo {
-  margin: 0.25rem 0 1.25rem;
+  margin: 0 0 1rem;
   line-height: 0;
 }
 
 .about-hero-logo__art {
   display: block;
-  width: clamp(8rem, 18vw, 11rem);
-  aspect-ratio: 619 / 320;
+  width: clamp(11rem, 22vw, 14rem);
+  aspect-ratio: 857 / 161;
   background: rgb(var(--color-ink));
-  mask: var(--brand-stacked-url) left center / contain no-repeat;
-  -webkit-mask: var(--brand-stacked-url) left center / contain no-repeat;
+  mask: var(--brand-lockup-url) left center / contain no-repeat;
+  -webkit-mask: var(--brand-lockup-url) left center / contain no-repeat;
 }
 
 .about-sr-only {
