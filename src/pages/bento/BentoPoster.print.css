@@ -123,6 +123,11 @@
   .bento-card {
     break-inside: avoid;
     page-break-inside: avoid;
+    /* Size the card by its grid cell only. Without this, Chrome's print
+       layout can let a card's content (photo + text) stretch it past its
+       cell, so it runs under the card below. Seen after printing from a
+       narrow window, where the poster re-packs to 6 columns first. */
+    contain: strict;
     border-width: 0.3mm !important;
     border-radius: 3.6mm !important;
     box-shadow: none !important;
