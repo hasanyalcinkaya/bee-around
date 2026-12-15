@@ -19,6 +19,9 @@ interface Props {
   language?: string
   text?: UiText['citySearch']
   disabled?: boolean
+  /** Focus the input on mount, on devices with a mouse (a phone keyboard
+   *  popping up uninvited would hide the page). */
+  autoFocus?: boolean
 }
 
 export default function CitySearch({
@@ -28,10 +31,16 @@ export default function CitySearch({
   language = 'en',
   text = getUiText(language).citySearch,
   disabled = false,
+  autoFocus = false,
 }: Props) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (autoFocus && window.matchMedia('(pointer: fine)').matches) inputRef.current?.focus()
+  }, [autoFocus])
 
   // Search once typing pauses. TanStack Query caches each search for an hour
   // after its last use (Nominatim's policy asks clients to cache) and cancels
@@ -69,6 +78,7 @@ export default function CitySearch({
   return (
     <div className="city-search" ref={wrapRef}>
       <input
+        ref={inputRef}
         className="city-search__input"
         type="text"
         value={query}

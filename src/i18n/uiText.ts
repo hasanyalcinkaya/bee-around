@@ -28,6 +28,13 @@ export type UiText = {
     loadingSnapshot: string
     loadingSnapshotSteps: string[]
   }
+  landing: {
+    title: string
+    subtitle: string
+    tryLabel: string
+    cardsAria: string
+    photo: string
+  }
   citySearch: {
     placeholder: string
     pickCity: string
@@ -128,6 +135,13 @@ const englishText: UiText = {
     loadingSnapshot: 'Loading full place snapshot...',
     loadingSnapshotSteps: ['Taking off', 'Finding your place', 'Landing the snapshot'],
   },
+  landing: {
+    title: 'What lives around you?',
+    subtitle: 'Search a city or region and Bee Around builds a poster of the wildlife recorded there, from open GBIF biodiversity data.',
+    tryLabel: 'Or try',
+    cardsAria: 'Species recorded on GBIF',
+    photo: 'Photo',
+  },
   citySearch: {
     placeholder: 'Search a city...',
     pickCity: 'Pick a city',
@@ -226,6 +240,13 @@ const frenchText: UiText = {
     pdfTitle: "Ouvrir la boîte de dialogue d'impression - choisir 'Enregistrer au format PDF'",
     loadingSnapshot: 'Chargement complet du lieu...',
     loadingSnapshotSteps: ['Décollage', 'Recherche du lieu', 'Atterrissage du portrait'],
+  },
+  landing: {
+    title: 'Qui vit autour de vous ?',
+    subtitle: 'Cherchez une ville ou une région : Bee Around crée une affiche des espèces observées sur place, à partir des données ouvertes de biodiversité de GBIF.',
+    tryLabel: 'Ou essayez',
+    cardsAria: 'Espèces enregistrées sur GBIF',
+    photo: 'Photo',
   },
   citySearch: {
     placeholder: 'Rechercher une ville...',
@@ -326,6 +347,13 @@ const spanishText: UiText = {
     loadingSnapshot: 'Cargando instantánea completa del lugar...',
     loadingSnapshotSteps: ['Despegando', 'Buscando el lugar', 'Aterrizando el retrato'],
   },
+  landing: {
+    title: '¿Qué vive a tu alrededor?',
+    subtitle: 'Busca una ciudad o región y Bee Around crea un póster con la vida silvestre registrada allí, a partir de los datos abiertos de biodiversidad de GBIF.',
+    tryLabel: 'O prueba',
+    cardsAria: 'Especies registradas en GBIF',
+    photo: 'Foto',
+  },
   citySearch: {
     placeholder: 'Buscar una ciudad...',
     pickCity: 'Elegir una ciudad',
@@ -424,6 +452,13 @@ const turkishText: UiText = {
     pdfTitle: "Tarayıcı yazdırma penceresini aç - 'PDF olarak kaydet'i seç",
     loadingSnapshot: 'Tam yer anlık görüntüsü yükleniyor...',
     loadingSnapshotSteps: ['Havalanılıyor', 'Yer bulunuyor', 'Portreye iniliyor'],
+  },
+  landing: {
+    title: 'Çevrende hangi canlılar yaşıyor?',
+    subtitle: 'Bir şehir ya da bölge ara; Bee Around orada kaydedilen canlılardan, açık GBIF biyoçeşitlilik verisiyle bir poster hazırlasın.',
+    tryLabel: 'Ya da şunları dene',
+    cardsAria: "GBIF'te kayıtlı türler",
+    photo: 'Fotoğraf',
   },
   citySearch: {
     placeholder: 'Şehir ara...',
@@ -524,6 +559,13 @@ const germanText: UiText = {
     loadingSnapshot: 'Vollständiger Orts-Snapshot wird geladen...',
     loadingSnapshotSteps: ['Abheben', 'Ort finden', 'Snapshot landen'],
   },
+  landing: {
+    title: 'Was lebt um dich herum?',
+    subtitle: 'Suche eine Stadt oder Region, und Bee Around erstellt aus offenen GBIF-Biodiversitätsdaten ein Poster der dort erfassten Arten.',
+    tryLabel: 'Oder probiere',
+    cardsAria: 'Auf GBIF erfasste Arten',
+    photo: 'Foto',
+  },
   citySearch: {
     placeholder: 'Stadt suchen...',
     pickCity: 'Stadt auswählen',
@@ -623,6 +665,13 @@ const italianText: UiText = {
     loadingSnapshot: 'Caricamento snapshot completo del luogo...',
     loadingSnapshotSteps: ['Decollo', 'Cerco il luogo', 'Atterro il ritratto'],
   },
+  landing: {
+    title: 'Cosa vive intorno a te?',
+    subtitle: 'Cerca una città o una regione e Bee Around crea un poster della natura registrata lì, dai dati aperti sulla biodiversità di GBIF.',
+    tryLabel: 'Oppure prova',
+    cardsAria: 'Specie registrate su GBIF',
+    photo: 'Foto',
+  },
   citySearch: {
     placeholder: 'Cerca una città...',
     pickCity: 'Scegli una città',
@@ -721,6 +770,13 @@ const portugueseText: UiText = {
     pdfTitle: "Abrir a caixa de diálogo de impressão - escolher 'Salvar como PDF'",
     loadingSnapshot: 'Carregando instantâneo completo do lugar...',
     loadingSnapshotSteps: ['Decolando', 'Encontrando o lugar', 'Pousando o retrato'],
+  },
+  landing: {
+    title: 'O que vive à sua volta?',
+    subtitle: 'Pesquise uma cidade ou região e o Bee Around cria um pôster da vida selvagem registrada ali, a partir dos dados abertos de biodiversidade do GBIF.',
+    tryLabel: 'Ou experimente',
+    cardsAria: 'Espécies registradas no GBIF',
+    photo: 'Foto',
   },
   citySearch: {
     placeholder: 'Buscar uma cidade...',

@@ -1,0 +1,249 @@
+/* ── Landing page ─────────────────────────────────────────
+   The hero sits in the middle; species cards are scattered around it,
+   tilted, and drift a few pixels back and forth. */
+
+.landing {
+  --card-w: 12.5rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 5rem 1.25rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* A soft wash behind the hero keeps the text readable over nearby cards. */
+.landing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse 28rem 18rem at 50% 50%,
+    rgb(var(--color-canvas) / 0.9) 45%,
+    rgb(var(--color-canvas) / 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── Hero ── */
+.landing__hero {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(34rem, 100%);
+  text-align: center;
+}
+
+.landing__logo {
+  margin: 0 0 1.75rem;
+  line-height: 0;
+}
+
+.landing__logo-art {
+  display: block;
+  width: clamp(12rem, 22vw, 15rem);
+  aspect-ratio: 857 / 161;
+  background: rgb(var(--color-ink));
+  mask: var(--brand-lockup-url) center / contain no-repeat;
+  -webkit-mask: var(--brand-lockup-url) center / contain no-repeat;
+}
+
+.landing__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.landing__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: rgb(var(--color-ink));
+}
+
+.landing__subtitle {
+  max-width: 30rem;
+  margin: 0.875rem 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgb(var(--color-ink-soft));
+}
+
+.landing__search {
+  width: 100%;
+  margin-top: 1.75rem;
+  text-align: left;
+}
+
+.landing__search .city-search {
+  display: block;
+  width: 100%;
+}
+
+.landing__search .city-search__input {
+  width: 100%;
+  height: 3.25rem;
+  padding-left: 2.75rem;
+  border-radius: var(--radius-card);
+  background-position: 1rem center, 0 0;
+  background-size: 1.125rem, auto;
+  font-size: 1rem;
+  box-shadow: var(--shadow-pop);
+}
+
+.landing__search .city-search__dropdown {
+  width: 100%;
+}
+
+.landing__try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-top: 1rem;
+}
+
+.landing__try-label {
+  margin-right: 0.25rem;
+  font-size: 0.8125rem;
+  color: rgb(var(--color-muted));
+}
+
+.landing__chip {
+  appearance: none;
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(var(--color-line));
+  border-radius: var(--radius-pill);
+  background: rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.landing__chip:hover {
+  border-color: rgb(var(--color-ink) / 0.4);
+}
+
+.landing__chip:focus-visible {
+  outline: 2px solid rgb(var(--pill-indigo-fg));
+  outline-offset: 2px;
+}
+
+/* ── Cards ── */
+.landing__cards {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.landing__card {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--card-w);
+  rotate: var(--r);
+  animation: landing-card-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.landing__card-inner {
+  height: auto;
+  box-shadow: var(--shadow-hover);
+  animation: landing-card-drift var(--t, 9s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * -1.3s);
+}
+
+.landing__card-media {
+  flex: none;
+  aspect-ratio: 4 / 3;
+}
+
+/* Positions, as a share of the page: the middle column stays clear for the
+   hero. --t varies the drift so the cards never move in step. */
+.landing__card--1 { --x: 3%;  --y: 9%;  --r: -8deg; --t: 9s; }
+.landing__card--2 { --x: 13%; --y: 40%; --r: 5deg;  --t: 11s; }
+.landing__card--3 { --x: 4%;  --y: 70%; --r: -4deg; --t: 10s; }
+.landing__card--4 { --x: 25%; --y: 77%; --r: 8deg;  --t: 12s; }
+.landing__card--5 { --x: 79%; --y: 8%;  --r: 7deg;  --t: 10s; }
+.landing__card--6 { --x: 85%; --y: 39%; --r: -6deg; --t: 9s; }
+.landing__card--7 { --x: 72%; --y: 66%; --r: -7deg; --t: 11s; }
+.landing__card--8 { --x: 54%; --y: 82%; --r: 5deg;  --t: 10s; }
+.landing__card--9 { --x: 36%; --y: -7%; --r: -5deg; --t: 12s; }
+
+@keyframes landing-card-in {
+  from { opacity: 0; translate: 0 1.5rem; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* A few pixels up and down, with a fraction of a degree of tilt. */
+@keyframes landing-card-drift {
+  from { transform: translateY(0) rotate(0deg); }
+  to { transform: translateY(-10px) rotate(1.25deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing__card,
+  .landing__card-inner {
+    animation: none;
+  }
+}
+
+/* ── Smaller screens ── */
+@media (max-width: 1200px) {
+  .landing { --card-w: 10.5rem; }
+}
+
+@media (max-width: 900px) {
+  .landing { --card-w: 9rem; }
+  .landing::before {
+    background: radial-gradient(
+      ellipse 26rem 20rem at 50% 50%,
+      rgb(var(--color-canvas)) 45%,
+      rgb(var(--color-canvas) / 0) 100%
+    );
+  }
+  .landing__card--2,
+  .landing__card--6 { display: none; }
+  .landing__card--9 { --x: 40%; }
+  .landing__card .bento-media__count {
+    left: 0.5rem;
+    bottom: 0.4rem;
+    font-size: 0.6875rem;
+  }
+  .landing__card .bento-mini__body { padding: 0.5rem 0.625rem 0.625rem; }
+}
+
+/* Phones: a few cards peek in from the top and bottom edges. */
+@media (max-width: 640px) {
+  .landing {
+    --card-w: 8rem;
+    padding: 6rem 1rem 9rem;
+  }
+  .landing__subtitle { font-size: 0.9375rem; }
+  .landing__card--4,
+  .landing__card--7,
+  .landing__card--9 { display: none; }
+  .landing__card--1 { --x: -7%; --y: 9%; }
+  .landing__card--5 { --x: 67%; --y: 8%; }
+  .landing__card--3 { --x: -5%; --y: 77%; }
+  .landing__card--8 { --x: 63%; --y: 79%; }
+  .landing__card .bento-pills { display: none; }
+}

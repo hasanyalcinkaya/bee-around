@@ -14,6 +14,7 @@ Bee Around is honest about scope: it visualizes available GBIF-mediated records 
 
 ## What It Does
 
+- Opens on a landing page: the logo, one line on what to do, a place search with example places, and species cards drifting around it. Shared links skip it and open their poster directly.
 - Searches places with OpenStreetMap Nominatim, then asks GBIF for compact occurrence summaries for that area.
 - Builds a fixed 6 x 4 poster with a title card (pinned top-left), total-record card, hero species, mini species cards, thematic species, seasonality and evidence mix, at-risk species, signature species, and sources/QR card (pinned bottom-right, with a Sources panel listing the top contributing GBIF datasets).
 - Uses public GBIF endpoints directly from the browser: `/v1/occurrence/search`, `/v1/species/{key}`, `/v1/species/{key}/media`, and `/v1/dataset/{uuid}`.
@@ -82,7 +83,7 @@ v2 keeps the data pipeline of the original and reworks how the poster looks and 
 - **Two themes.** Light and dark replace the five themed skins, switched with one button.
 - **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
-- **Istanbul first.** First-time visitors see Istanbul.
+- **Landing page.** Visitors start from a search screen instead of a ready-made poster. Nine species cards drift around the search with real worldwide GBIF counts and CC0 iNaturalist photos; Istanbul is the first suggested place. The landing page makes no API calls until a place is chosen.
 - **No tracking.** The GoatCounter visitor counter and its usage events were removed; the site sends nothing but its data and image requests.
 
 ## Learn More

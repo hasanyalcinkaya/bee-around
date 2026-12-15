@@ -302,6 +302,22 @@ When available, Bee Around stores and displays:
 
 If no image is found, the card shows a placeholder but keeps the species identity and GBIF species link. Species selection never depends on whether an image loads, because that would make share links unstable under network or rate-limit differences.
 
+## Landing Page Photos
+
+The species cards on the landing page use photos released under CC0 on iNaturalist, stored in `public/landing/` (cropped to 4:3, 480 × 360). CC0 asks for no credit; it is given here anyway:
+
+- *Corvus cornix*: Nicolás Tamargo, [iNaturalist observation 39292603](https://www.inaturalist.org/observations/39292603)
+- *Vulpes vulpes*: Terry Brunholtz, [iNaturalist observation 327531235](https://www.inaturalist.org/observations/327531235)
+- *Apis mellifera*: Richard Fuller, [iNaturalist observation 267774084](https://www.inaturalist.org/observations/267774084)
+- *Alcedo atthis*: Wouter Koch, [iNaturalist observation 3614281](https://www.inaturalist.org/observations/3614281)
+- *Salamandra salamandra*: Harukano, [iNaturalist observation 271825146](https://www.inaturalist.org/observations/271825146)
+- *Sciurus vulgaris*: Murielle Desrois, [iNaturalist observation 38095132](https://www.inaturalist.org/observations/38095132)
+- *Papilio machaon*: bobhunter2, [iNaturalist observation 187392364](https://www.inaturalist.org/observations/187392364)
+- *Phoenicopterus roseus*: Irene, [iNaturalist observation 394274362](https://www.inaturalist.org/observations/394274362)
+- *Erinaceus europaeus*: steve b, [iNaturalist observation 176330797](https://www.inaturalist.org/observations/176330797)
+
+Their observation counts are worldwide GBIF occurrence counts collected on 2026-12-15, not counts for any one place.
+
 ## Data Attribution
 
 The poster source card points to GBIF and includes a QR code back to the current Bee Around view. Species details link to GBIF species pages. Image details link to source pages where possible. Its Sources panel lists the top contributing datasets with DOI, publisher, and license when GBIF supplies them, each linking to the GBIF dataset page.

@@ -4,6 +4,14 @@ Bee Around creates a biodiversity poster for one selected place. The poster is i
 
 The app is exploratory rather than fixed-report oriented. A single place can produce many valid posters because there is usually more GBIF data than can fit in 24 grid cells.
 
+## Landing Page
+
+A visit without a poster in its URL (no `s=` param) opens the landing page (`src/pages/LandingPage.tsx`): the logo, a one-line prompt, the place search, and suggested places (Istanbul, Nairobi, Helsinki, Bogotá, Singapore). Choosing a place opens its poster; the browser Back button and the header logo return to the landing page. A shared link opens its poster directly.
+
+The species cards around the search come from fixed data in `src/data/landingSpecies.ts`, so the landing page makes no API calls until a place is chosen. Each card shows the species' worldwide GBIF occurrence count and GBIF backbone kingdom, phylum, and class (collected on 2026-12-15), its iNaturalist common name in the interface language, and a CC0 iNaturalist photo stored in `public/landing/`. The cards drift a few pixels on long, out-of-step loops; with reduced motion turned on they stay still. On narrow screens fewer cards are shown, at the edges.
+
+The poster itself is mounted only after a place is chosen, then kept mounted so the About page and Back keep its state.
+
 ## Place Search And Area Selection
 
 Place search uses OpenStreetMap Nominatim:

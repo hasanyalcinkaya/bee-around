@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import BentoPoster from './pages/BentoPoster'
 import AboutPage from './pages/AboutPage'
+import LandingPage from './pages/LandingPage'
+import { places } from './data/lensFallbacks'
 import {
   getUiText,
   normalizeUiLanguage,
@@ -17,7 +19,7 @@ import type { Place } from './types/lens'
 import { DEFAULT_THEME, isAppTheme, themeClassName, type AppTheme } from './lib/theme'
 import ThemeToggle from './components/ThemeToggle'
 
-type AppView = 'poster' | 'about'
+type AppView = 'home' | 'poster' | 'about'
 
 const brandAsset = (name: string) => `url("${import.meta.env.BASE_URL}brand/${name}.svg")`
 const THEME_STORAGE_KEY = 'bee-around-theme'
@@ -34,17 +36,20 @@ const readThemeFromStorage = (): AppTheme => {
   }
 }
 
-const readViewFromLocation = (): AppView =>
-  typeof window !== 'undefined' && window.location.hash === '#about'
-    ? 'about'
-    : 'poster'
+/** `#about` is the About page; a URL with a poster (`?s=`) is the poster;
+ *  anything else is the landing page. */
+const readViewFromLocation = (): AppView => {
+  if (typeof window === 'undefined') return 'home'
+  if (window.location.hash === '#about') return 'about'
+  return new URL(window.location.href).searchParams.has('s') ? 'poster' : 'home'
+}
 
 const initialShare = readShareFromLocation()
-// Fixed cards only apply to the place the shared link was made for.
 const initialLanguage = readLanguageFromLocation()
-// First load opens Istanbul, treated like a searched city so the URL and
-// state follow the same custom-place (`c.*` token) path as a search. The
-// box is Nominatim's administrative boundary, which search also prefers.
+// Istanbul is the first suggestion on the landing page, treated like a
+// searched city so the URL and state follow the same custom-place (`c.*`
+// token) path as a search. The box is Nominatim's administrative boundary,
+// which search also prefers.
 const defaultPlace = canonicalizePlace({
   id: 'default-istanbul-bootstrap',
   label: 'İstanbul, TR',
@@ -61,11 +66,23 @@ const defaultPlace = canonicalizePlace({
   },
 })
 
+/** One-click examples on the landing page: Istanbul, then known places. */
+const SUGGESTED_PLACES: Place[] = [
+  defaultPlace,
+  ...['Nairobi', 'Helsinki', 'Bogotá', 'Singapore'].flatMap((name) =>
+    places.filter((p) => p.label.startsWith(name)),
+  ),
+]
+
 function App() {
   const [selectedPlace, setSelectedPlace] = useState<Place>(
     initialShare?.place ?? defaultPlace,
   )
   const [view, setView] = useState<AppView>(readViewFromLocation)
+  // The poster mounts (and starts fetching) only once someone asks for one,
+  // then stays mounted so About and back keep its state.
+  const [posterStarted, setPosterStarted] = useState(() => initialShare !== null)
+  if (view === 'poster' && !posterStarted) setPosterStarted(true)
   const [theme, setTheme] = useState<AppTheme>(readThemeFromStorage)
   const [commonNameLanguage, setCommonNameLanguage] = useState<UiLanguage>(() =>
     normalizeUiLanguage(initialLanguage),
@@ -111,17 +128,24 @@ function App() {
 
     const url = new URL(window.location.href)
     url.hash = ''
+    // The landing page has no poster in its URL; the poster writes its own.
+    if (nextView === 'home') url.search = ''
     window.history.pushState({}, '', url)
-    setView('poster')
+    setView(nextView)
+  }
+
+  const startPoster = (place: Place) => {
+    handlePlaceChange(place)
+    showView('poster')
   }
 
   return (
     <div className={`app-shell ${themeClassName(theme)} text-ink`}>
-      <header className="app-header">
+      <header className={`app-header${view === 'home' ? ' app-header--home' : ''}`}>
         <button
           type="button"
           className="app-brand"
-          onClick={() => showView('poster')}
+          onClick={() => showView('home')}
           aria-label="Bee Around"
           style={
             {
@@ -134,7 +158,7 @@ function App() {
           <span className="app-brand__tag">{uiText.toolbar.appTagline}</span>
         </button>
       </header>
-      {view === 'about' && (
+      {view !== 'poster' && (
         <AppHeaderControls
           theme={theme}
           onThemeChange={setTheme}
@@ -144,20 +168,33 @@ function App() {
       )}
 
       <main className="app-main">
-        <section className={`app-view${view === 'poster' ? '' : ' app-view--hidden'}`} aria-hidden={view !== 'poster'}>
-          <BentoPoster
-            selectedPlace={selectedPlace}
-            onPlaceChange={handlePlaceChange}
-            theme={theme}
-            onThemeChange={setTheme}
-            commonNameLanguage={commonNameLanguage}
-            onLanguageChange={setCommonNameLanguage}
-            initialSeed={initialShare?.seed}
-            onShowAbout={() => showView('about')}
+        {view === 'home' && (
+          <LandingPage
+            language={commonNameLanguage}
+            suggestions={SUGGESTED_PLACES}
+            onSelect={startPoster}
           />
-        </section>
+        )}
+        {posterStarted && (
+          <section className={`app-view${view === 'poster' ? '' : ' app-view--hidden'}`} aria-hidden={view !== 'poster'}>
+            <BentoPoster
+              selectedPlace={selectedPlace}
+              onPlaceChange={handlePlaceChange}
+              theme={theme}
+              onThemeChange={setTheme}
+              commonNameLanguage={commonNameLanguage}
+              onLanguageChange={setCommonNameLanguage}
+              initialSeed={initialShare?.seed}
+              onShowAbout={() => showView('about')}
+              isActive={view !== 'home'}
+            />
+          </section>
+        )}
         <section className={`app-view${view === 'about' ? '' : ' app-view--hidden'}`} aria-hidden={view !== 'about'}>
-          <AboutPage language={commonNameLanguage} onBack={() => showView('poster')} />
+          <AboutPage
+            language={commonNameLanguage}
+            onBack={() => showView(posterStarted ? 'poster' : 'home')}
+          />
         </section>
       </main>
     </div>

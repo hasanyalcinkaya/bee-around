@@ -55,6 +55,9 @@ interface Props {
   onShowAbout?: () => void
   /** Seed from a shared URL. */
   initialSeed?: number
+  /** False while the landing page is shown: the poster then leaves the URL
+   *  alone. */
+  isActive?: boolean
 }
 
 function BentoPoster({
@@ -66,6 +69,7 @@ function BentoPoster({
   onLanguageChange,
   onShowAbout,
   initialSeed,
+  isActive = true,
 }: Props) {
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const uiText = getUiText(commonNameLanguage)
@@ -118,9 +122,10 @@ function BentoPoster({
   }, [selectedPlace, seed, commonNameLanguage, theme])
 
   useEffect(() => {
+    if (!isActive) return
     const next = posterUrl(selectedPlace, seed, commonNameLanguage, theme).toString()
     if (next !== window.location.href) window.history.replaceState(null, '', next)
-  }, [selectedPlace, seed, commonNameLanguage, theme])
+  }, [isActive, selectedPlace, seed, commonNameLanguage, theme])
 
   // ── View: assemble and pack a complete poster ─────────────────────────
   const assembled = useMemo(() => {

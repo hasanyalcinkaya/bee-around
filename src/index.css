@@ -196,6 +196,11 @@ textarea {
   max-width: calc(100vw - 1.6rem);
 }
 
+/* The landing page shows the logo large in its hero instead. */
+.app-header--home {
+  display: none;
+}
+
 .app-brand {
   appearance: none;
   display: inline-flex;
