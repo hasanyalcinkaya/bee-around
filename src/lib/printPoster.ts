@@ -23,7 +23,17 @@ export interface PrintPosterOptions {
   placeName: string
   /** Optional poster seed retained for compatibility with callers; not shown in filenames. */
   seed?: number
+  /** Print the phone's A4 portrait sheet instead of the A3 landscape poster.
+   * The sheet places itself (see BentoPoster.sheet.css); only the page size
+   * is set here. */
+  sheet?: boolean
 }
+
+/** ISO 216 A4 portrait, in millimetres, for the phone's sheet. */
+const SHEET_PAGE_SIZE_MM = {
+  width: 210,
+  height: 297,
+} as const
 
 /** ISO 216 A3 landscape, in millimetres. */
 const PAGE_SIZE_MM = {
@@ -69,9 +79,10 @@ function sanitizeFilename(input: string): string {
  * background canvas, so the PDF remains a standard physical size.
  */
 export function printPosterToPdf(opts: PrintPosterOptions): void {
-  const { gridW, gridH, placeName } = opts
+  const { gridW, gridH, placeName, sheet = false } = opts
 
   const padding = fitPosterPadding(gridW, gridH)
+  const page = sheet ? SHEET_PAGE_SIZE_MM : PAGE_SIZE_MM
 
   // Inject (or replace) the dynamic @page rule. Using a dedicated <style>
   // node keeps it isolated from the static print CSS and easy to remove.
@@ -81,7 +92,7 @@ export function printPosterToPdf(opts: PrintPosterOptions): void {
   style.id = STYLE_ID
   style.media = 'print'
   style.textContent = `
-    @page { size: ${PAGE_SIZE_MM.width}mm ${PAGE_SIZE_MM.height}mm; margin: 0; }
+    @page { size: ${page.width}mm ${page.height}mm; margin: 0; }
     :root {
       --print-page-padding-x: ${padding.x.toFixed(2)}mm;
       --print-page-padding-y: ${padding.y.toFixed(2)}mm;
@@ -94,9 +105,11 @@ export function printPosterToPdf(opts: PrintPosterOptions): void {
   const filenameBase = sanitizeFilename(`Bee Around - ${placeName}`)
   document.title = filenameBase
 
+  // The page rule stays until the next print replaces it: it only applies to
+  // print, and phone browsers can fire afterprint before they lay out the
+  // preview, which would otherwise print without it.
   const cleanup = () => {
     document.title = prevTitle
-    style.remove()
     window.removeEventListener('afterprint', cleanup)
   }
   window.addEventListener('afterprint', cleanup)

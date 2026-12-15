@@ -25,6 +25,10 @@ export type UiText = {
     shareTitle: string
     pdf: string
     pdfTitle: string
+    sheetTitle: string
+    sheetPrint: string
+    sheetClose: string
+    sheetHint: string
     loadingSnapshot: string
     loadingSnapshotSteps: string[]
   }
@@ -138,6 +142,10 @@ const englishText: UiText = {
     shareTitle: 'Copy a shareable link to this exact poster',
     pdf: 'PDF',
     pdfTitle: "Open the browser print dialog - choose 'Save as PDF'",
+    sheetTitle: "A4 poster",
+    sheetPrint: "Save PDF",
+    sheetClose: "Close",
+    sheetHint: "Opens the print menu: save it as a PDF or print it.",
     loadingSnapshot: 'Loading full place snapshot...',
     loadingSnapshotSteps: ['Taking off', 'Finding your place', 'Landing the snapshot'],
   },
@@ -250,6 +258,10 @@ const frenchText: UiText = {
     shareTitle: 'Copier un lien partageable vers cette affiche',
     pdf: 'PDF',
     pdfTitle: "Ouvrir la boîte de dialogue d'impression - choisir 'Enregistrer au format PDF'",
+    sheetTitle: "Affiche A4",
+    sheetPrint: "Enregistrer en PDF",
+    sheetClose: "Fermer",
+    sheetHint: "Ouvre le menu d'impression : enregistrez en PDF ou imprimez.",
     loadingSnapshot: 'Chargement complet du lieu...',
     loadingSnapshotSteps: ['Décollage', 'Recherche du lieu', 'Atterrissage du portrait'],
   },
@@ -362,6 +374,10 @@ const spanishText: UiText = {
     shareTitle: 'Copiar un enlace compartible a este póster',
     pdf: 'PDF',
     pdfTitle: "Abrir el diálogo de impresión - elegir 'Guardar como PDF'",
+    sheetTitle: "Póster A4",
+    sheetPrint: "Guardar PDF",
+    sheetClose: "Cerrar",
+    sheetHint: "Abre el menú de impresión: guárdalo como PDF o imprímelo.",
     loadingSnapshot: 'Cargando instantánea completa del lugar...',
     loadingSnapshotSteps: ['Despegando', 'Buscando el lugar', 'Aterrizando el retrato'],
   },
@@ -474,6 +490,10 @@ const turkishText: UiText = {
     shareTitle: 'Bu poster için paylaşılabilir bağlantıyı kopyala',
     pdf: 'PDF',
     pdfTitle: "Tarayıcı yazdırma penceresini aç - 'PDF olarak kaydet'i seç",
+    sheetTitle: "A4 poster",
+    sheetPrint: "PDF kaydet",
+    sheetClose: "Kapat",
+    sheetHint: "Yazdırma menüsü açılır: PDF olarak kaydedebilir ya da yazdırabilirsin.",
     loadingSnapshot: 'Tam yer anlık görüntüsü yükleniyor...',
     loadingSnapshotSteps: ['Havalanılıyor', 'Yer bulunuyor', 'Portreye iniliyor'],
   },
@@ -586,6 +606,10 @@ const germanText: UiText = {
     shareTitle: 'Teilbaren Link zu diesem Poster kopieren',
     pdf: 'PDF',
     pdfTitle: "Druckdialog des Browsers öffnen - 'Als PDF speichern' wählen",
+    sheetTitle: "A4-Poster",
+    sheetPrint: "PDF sichern",
+    sheetClose: "Schließen",
+    sheetHint: "Öffnet das Druckmenü: als PDF sichern oder drucken.",
     loadingSnapshot: 'Vollständiger Orts-Snapshot wird geladen...',
     loadingSnapshotSteps: ['Abheben', 'Ort finden', 'Snapshot landen'],
   },
@@ -698,6 +722,10 @@ const italianText: UiText = {
     shareTitle: 'Copia un link condivisibile a questo poster',
     pdf: 'PDF',
     pdfTitle: "Apri il dialogo di stampa - scegli 'Salva come PDF'",
+    sheetTitle: "Poster A4",
+    sheetPrint: "Salva PDF",
+    sheetClose: "Chiudi",
+    sheetHint: "Apre il menu di stampa: salvalo come PDF o stampalo.",
     loadingSnapshot: 'Caricamento snapshot completo del luogo...',
     loadingSnapshotSteps: ['Decollo', 'Cerco il luogo', 'Atterro il ritratto'],
   },
@@ -810,6 +838,10 @@ const portugueseText: UiText = {
     shareTitle: 'Copiar um link compartilhável para este pôster',
     pdf: 'PDF',
     pdfTitle: "Abrir a caixa de diálogo de impressão - escolher 'Salvar como PDF'",
+    sheetTitle: "Pôster A4",
+    sheetPrint: "Salvar PDF",
+    sheetClose: "Fechar",
+    sheetHint: "Abre o menu de impressão: salve como PDF ou imprima.",
     loadingSnapshot: 'Carregando instantâneo completo do lugar...',
     loadingSnapshotSteps: ['Decolando', 'Encontrando o lugar', 'Pousando o retrato'],
   },
