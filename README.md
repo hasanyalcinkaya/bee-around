@@ -79,7 +79,7 @@ The project emphasizes:
 v2 keeps the data pipeline of the original and reworks how the poster looks and behaves:
 
 - **Visual language.** Flat white cards with a thin border, photo-first species cards with an observation count on the image, and colour-coded taxonomy pills (kingdom, phylum, class). Self-hosted Inter for all text.
-- **Brand.** A new BeeAround logo set (mark, wordmark, horizontal and stacked lockups) in `public/brand/`, used in the header, the landing page, the sources card, the About page, and the favicon. While a poster loads, the mark turns in place of the old bee animation (which also drops the `lottie-web` dependency).
+- **Brand.** A new BeeAround logo set (mark, wordmark, horizontal and stacked lockups) in `public/brand/`, used in the header, the landing page, the sources card, the About page, and the favicon. While a poster loads, a round version of the mark (`mark-round.svg`, balanced around its centre) turns in place of the old bee animation (which also drops the `lottie-web` dependency).
 - **Two themes.** Light and dark replace the five themed skins, switched with one button.
 - **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking. A species card's info panel opens on hover and stays while the pointer is on the card or the panel, so its photo-source link can be clicked; it closes once the pointer leaves both. On touch screens a tap opens it.
