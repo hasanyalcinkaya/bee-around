@@ -28,6 +28,84 @@
   pointer-events: none;
 }
 
+/* ── Background globe ──
+   Rises from the bottom edge and turns slowly, behind the cards and hero.
+   Only the top of the sphere is on screen, and it fades out upwards. */
+.landing-globe {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 0;
+  width: min(68rem, 150vw);
+  aspect-ratio: 1;
+  transform: translate(-50%, 58%);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  animation: landing-globe-rise 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-globe svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.landing-globe__sphere {
+  fill: rgb(var(--color-ink) / 0.015);
+  stroke: rgb(var(--color-ink) / 0.1);
+  stroke-width: 1.5;
+}
+
+.landing-globe__grid {
+  fill: none;
+  stroke: rgb(var(--color-ink) / 0.06);
+  stroke-width: 1;
+}
+
+.landing-globe__land {
+  fill: rgb(var(--color-ink) / 0.05);
+  stroke: rgb(var(--color-ink) / 0.08);
+  stroke-width: 1;
+}
+
+@keyframes landing-globe-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 72%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 58%);
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-globe {
+    width: 180vw;
+    transform: translate(-50%, 48%);
+    animation-name: landing-globe-rise-phone;
+  }
+}
+
+@keyframes landing-globe-rise-phone {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 62%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 48%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-globe {
+    animation: none;
+  }
+}
+
 /* ── Hero ── */
 .landing__hero {
   position: relative;

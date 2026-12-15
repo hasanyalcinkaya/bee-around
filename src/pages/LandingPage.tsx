@@ -6,6 +6,7 @@
  * fixed data (src/data/landingSpecies.ts).
  */
 import type { CSSProperties } from 'react'
+import LandingGlobe from '../components/LandingGlobe'
 import CitySearch from '../components/CitySearch'
 import { LANDING_SPECIES } from '../data/landingSpecies'
 import { getUiText, type UiLanguage } from '../i18n/uiText'
@@ -36,6 +37,7 @@ export default function LandingPage({ language, suggestions, onSelect }: Props) 
 
   return (
     <section className="landing" aria-labelledby="landing-title">
+      <LandingGlobe />
       <ul className="landing__cards" aria-label={text.cardsAria}>
         {LANDING_SPECIES.map((sp, i) => {
           const name = sp.commonName[language] ?? sp.commonName.en
