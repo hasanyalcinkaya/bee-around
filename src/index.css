@@ -736,6 +736,7 @@ textarea {
 .about-poster-label--night { background: rgb(var(--pill-amber-bg)); color: rgb(var(--pill-amber-fg)); }
 .about-poster-label--risk { background: rgb(var(--pill-red-bg)); color: rgb(var(--pill-red-fg)); }
 .about-poster-label--signature { background: rgb(var(--pill-green-bg)); color: rgb(var(--pill-green-fg)); }
+.about-poster-label--lost { background: rgb(var(--pill-neutral-bg)); color: rgb(var(--pill-neutral-fg)); }
 
 .about-fallback-list {
   display: grid;

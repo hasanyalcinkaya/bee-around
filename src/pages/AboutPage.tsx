@@ -57,6 +57,8 @@ type AboutText = {
     riskDescription: string
     signature: string
     signatureDescription: string
+    lost: string
+    lostDescription: string
   }
   photos: {
     title: string
@@ -143,6 +145,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
       riskDescription: 'Chosen from top local species in the highest available IUCN risk bucket.',
       signature: 'Signature - 12x',
       signatureDescription: 'Chosen from species whose local GBIF share is high versus the global baseline.',
+      lost: 'Not recorded in a long time',
+      lostDescription: 'A species with several older GBIF records here but none in the last 30 years. It means no record, not gone.',
     },
     photos: {
       title: 'How are photos chosen?',
@@ -227,6 +231,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
       riskDescription: 'Choisi parmi les principales espèces locales du niveau de risque IUCN le plus élevé disponible.',
       signature: 'Signature - 12x',
       signatureDescription: 'Choisi parmi les espèces dont la part GBIF locale est élevée par rapport à la base mondiale.',
+      lost: 'Pas observé depuis longtemps',
+      lostDescription: 'Une espèce avec plusieurs données GBIF anciennes ici, mais aucune depuis 30 ans. Cela signifie aucune donnée, pas disparue.',
     },
     photos: {
       title: 'Comment les photos sont-elles choisies ?',
@@ -311,6 +317,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
       riskDescription: 'Elegida entre especies locales principales en la categoría de riesgo IUCN más alta disponible.',
       signature: 'Firma - 12x',
       signatureDescription: 'Elegida entre especies cuya proporción local en GBIF es alta frente a la línea base global.',
+      lost: 'Sin registros desde hace tiempo',
+      lostDescription: 'Una especie con varios registros antiguos de GBIF aquí, pero ninguno en los últimos 30 años. Significa sin registros, no desaparecida.',
     },
     photos: {
       title: '¿Cómo se eligen las fotos?',
@@ -377,24 +385,26 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     species: {
       title: 'Türler nasıl seçiliyor?',
       p1: 'Öne çıkan türler geniş taksonomik yuvalardan gelir. Her yuva, o sınıf veya alemde en çok kaydedilen yerel türleri GBIF\'ten ister.',
-      p2: 'Bee Around küçük bir üst havuz tutar, zayıf temsil edilen adayları çıkarır, sonra tekrarlanabilir bir karışım seçmek için poster tohumunu kullanır.',
+      p2: 'Bee Around küçük bir üst havuz tutar, zayıf temsil edilen adayları çıkarır, sonra posterin seed numarasıyla her seferinde aynı sonucu veren bir karışım seçer.',
       groups: ['Memeli', 'Kuş', 'Böcek', 'Çiçekli bitki', 'Ağaç veya eğrelti', 'Mantar'],
-      arrow: 'en iyi yerel adaylar',
+      arrow: 'en çok kaydedilen yerel adaylar',
       boardAria: 'Tür yuvası seçim çizimi',
       boardLabels: ['Kuş', 'Böcek', 'Bitki'],
     },
     labels: {
       title: 'Poster etiketleri ne anlama geliyor?',
       season: 'Sezonda - Haziran',
-      seasonDescription: 'Geçerli takvim ayında kaydedilen en iyi türlerden tohumlanır.',
+      seasonDescription: 'Bu ay en çok kaydedilen türler arasından seçilir.',
       small: 'Küçük mucize',
-      smallDescription: 'En iyi yerel böcek ve mantar adaylarından tohumlanır.',
+      smallDescription: 'Burada en çok kaydedilen böcek ve mantarlar arasından seçilir.',
       night: 'Gece canlısı',
-      nightDescription: 'Yarasa, baykuş, güve, ateş böceği ve ilgili gruplardaki en iyi yerel adaylardan tohumlanır.',
+      nightDescription: 'Burada en çok kaydedilen yarasa, baykuş, güve, ateş böceği ve benzeri gruplar arasından seçilir.',
       risk: 'Risk altında - CR',
-      riskDescription: 'Mevcut en yüksek IUCN risk kategorisindeki en iyi yerel türlerden seçilir.',
+      riskDescription: 'Burada en çok kaydedilen türlerden, en yüksek IUCN risk kategorisindekiler arasından seçilir.',
       signature: 'İmza - 12x',
       signatureDescription: 'Yerel GBIF payı küresel temele göre yüksek olan türlerden seçilir.',
+      lost: 'Uzun süredir görülmeyen',
+      lostDescription: 'Burada birkaç eski GBIF kaydı olan ama son 30 yılda hiç kaydı olmayan bir tür. Kayıt yok demek, yok oldu demek değil.',
     },
     photos: {
       title: 'Fotoğraflar nasıl seçiliyor?',
@@ -416,10 +426,10 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Yenile neden tekrarlanabilir kalıyor?',
-      p1: 'Her posterin bir tohumu vardır. Yenile tohumu değiştirir; uygun üst adayları ve kart konumlarını döndürür.',
-      p2: 'Türler kartlar arasında tekilleştirilir; paylaşılan bağlantılar yeri, tohumu, temayı ve dili saklar.',
-      seed1: 'Tohum 1',
-      seed2: 'Tohum 2',
+      p1: 'Her posterin bir seed numarası vardır. Yenile bu numarayı değiştirir; seçilen türler ve kartların yerleri değişir.',
+      p2: 'Aynı tür iki kartta görünmez. Paylaşılan bağlantı yeri, seed numarasını, temayı ve dili saklar; böylece herkes aynı posteri görür.',
+      seed1: 'Seed 1',
+      seed2: 'Seed 2',
       shareUrl: 'Paylaşım URL\'si',
     },
     credits: {
@@ -479,6 +489,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
       riskDescription: 'Aus lokalen Top-Arten in der höchsten verfügbaren IUCN-Risikokategorie gewählt.',
       signature: 'Signatur - 12x',
       signatureDescription: 'Aus Arten gewählt, deren lokaler GBIF-Anteil gegenüber der globalen Basis hoch ist.',
+      lost: 'Lange nicht gemeldet',
+      lostDescription: 'Eine Art mit mehreren älteren GBIF-Nachweisen hier, aber keinem in den letzten 30 Jahren. Das heißt: kein Nachweis, nicht verschwunden.',
     },
     photos: {
       title: 'Wie werden Fotos ausgewählt?',
@@ -563,6 +575,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
       riskDescription: 'Scelta tra le principali specie locali nella categoria di rischio IUCN più alta disponibile.',
       signature: 'Firma - 12x',
       signatureDescription: 'Scelta tra specie la cui quota GBIF locale è alta rispetto alla base globale.',
+      lost: 'Non segnalato da tempo',
+      lostDescription: 'Una specie con diversi dati GBIF più vecchi qui, ma nessuno negli ultimi 30 anni. Significa nessun dato, non scomparsa.',
     },
     photos: {
       title: 'Come vengono scelte le foto?',
@@ -647,6 +661,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
       riskDescription: 'Escolhido entre as principais espécies locais no maior grupo de risco IUCN disponível.',
       signature: 'Assinatura - 12x',
       signatureDescription: 'Escolhido entre espécies cuja participação local no GBIF é alta em relação à base global.',
+      lost: 'Sem registros há muito tempo',
+      lostDescription: 'Uma espécie com vários registros antigos do GBIF aqui, mas nenhum nos últimos 30 anos. Significa sem registros, não desaparecida.',
     },
     photos: {
       title: 'Como as fotos são escolhidas?',
@@ -870,6 +886,10 @@ function AboutPage({ onBack, language }: Props) {
               <div>
                 <span className="about-poster-label about-poster-label--signature">{text.labels.signature}</span>
                 <p>{text.labels.signatureDescription}</p>
+              </div>
+              <div>
+                <span className="about-poster-label about-poster-label--lost">{text.labels.lost}</span>
+                <p>{text.labels.lostDescription}</p>
               </div>
             </div>
           </article>
