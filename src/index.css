@@ -196,6 +196,33 @@ textarea {
   max-width: calc(100vw - 1.6rem);
 }
 
+/* Frosted bar behind the fixed header and toolbar, shown once the page
+   scrolls (see App). Sits above the cards, below the buttons. */
+.app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 45;
+  height: var(--topbar-h, 4.25rem);
+  border-bottom: 1px solid rgb(var(--color-line) / 0.8);
+  background: rgb(var(--color-canvas) / 0.72);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.app-shell--scrolled::before {
+  opacity: 1;
+}
+
+@media print {
+  .app-shell::before {
+    display: none;
+  }
+}
+
 /* The landing page shows the logo large in its hero instead. */
 .app-header--home {
   display: none;

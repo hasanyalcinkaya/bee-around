@@ -104,6 +104,42 @@ function App() {
     }
   }, [])
 
+  // Once the page scrolls, a frosted bar fades in behind the fixed header and
+  // toolbar so cards passing under them do not clash with the buttons. Its
+  // height follows the lowest of them, since the toolbar wraps to more rows
+  // on narrow screens and in longer languages.
+  const [isScrolled, setIsScrolled] = useState(false)
+  const shellRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      setIsScrolled(window.scrollY > 4)
+      const shell = shellRef.current
+      if (!shell) return
+      const bars = shell.querySelectorAll<HTMLElement>(
+        '.app-header, .app-header-controls, .app-view:not(.app-view--hidden) .bento-toolbar',
+      )
+      let bottom = 0
+      bars.forEach((el) => {
+        const rect = el.getBoundingClientRect()
+        if (rect.height > 0 && rect.top < 120) bottom = Math.max(bottom, rect.bottom)
+      })
+      if (bottom > 0) shell.style.setProperty('--topbar-h', `${Math.ceil(bottom + 12)}px`)
+    }
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [view])
+
   // Keep <html lang> in step with the interface language so screen readers
   // and browser translation pick the right language.
   useEffect(() => {
@@ -140,7 +176,10 @@ function App() {
   }
 
   return (
-    <div className={`app-shell ${themeClassName(theme)} text-ink`}>
+    <div
+      ref={shellRef}
+      className={`app-shell ${themeClassName(theme)} text-ink${isScrolled ? ' app-shell--scrolled' : ''}`}
+    >
       <header className={`app-header${view === 'home' ? ' app-header--home' : ''}`}>
         <button
           type="button"
