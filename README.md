@@ -18,8 +18,8 @@ Bee Around is honest about scope: it visualizes available GBIF-mediated records 
 - Builds a fixed 6 x 4 poster with a title card, total-record card, hero species, mini species cards, thematic species, seasonality and evidence mix, at-risk species, signature species, and sources/QR card.
 - Uses public GBIF endpoints directly from the browser: `/v1/occurrence/search`, `/v1/species/{key}`, `/v1/species/{key}/media`, and `/v1/dataset/{uuid}`.
 - Uses image sources in this order: iNaturalist, Wikidata/Wikimedia Commons, then GBIF species media. Image credits and source links are shown when metadata is available.
-- Lets each Regenerate produce a new deterministic version of the same place using a poster seed. Shared URLs reopen the same place, seed, theme, language, and user-managed card locks.
-- Lets users lock favorite cards, switch visual themes, switch interface/name language, and export with the browser print/PDF flow.
+- Lets each Regenerate produce a new deterministic version of the same place using a poster seed. Shared URLs reopen the same place, seed, theme, and language.
+- Lets users switch between light and dark themes, switch interface/name language, and export with the browser print/PDF flow.
 
 ## How The Poster Is Calculated
 
@@ -53,8 +53,7 @@ starts with a familiar question, "what does open biodiversity data say about
 this place?", and turns the answer into a compact visual poster.
 
 The poster format is intentionally playful and approachable. Regenerate gives
-another view of the same place, card locks let people keep favorite findings,
-themes and language options make the output easier to adapt, and the browser
+another view of the same place, light and dark themes and language options make the output easier to adapt, and the browser
 print/PDF flow turns a digital view into a physical outreach object. The QR code
 on the poster reopens the same generated state, so a classroom poster, event
 handout, or local display can still lead viewers back to the interactive version
@@ -70,7 +69,7 @@ The project emphasizes:
 - access: place-first exploration instead of query parameters first;
 - outreach: posters, QR links, themes, language options, and print/PDF export;
 - transparency: visible caveats, source links, licenses, and GBIF taxon links;
-- repeatability: seeded regeneration, stateful URLs, and user-managed card locks;
+- repeatability: seeded regeneration and stateful URLs;
 - public value: education, GBIF node communication, local biodiversity
   conversation, and quick demonstrations of open data.
 

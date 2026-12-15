@@ -94,7 +94,7 @@ The poster uses a fixed 6 x 4 grid, 24 cells total. Cards are generated in regis
 
 ### Title
 
-Shows the selected place name, subtitle, and a small globe marker at the selected latitude/longitude. The title card is locked by default at the top-left of the poster.
+Shows the selected place name, subtitle, and a small globe marker at the selected latitude/longitude. The title card is pinned to the top-left of the poster.
 
 ### Sightings And Comparison
 
@@ -110,7 +110,7 @@ The same card includes IUCN record buckets when available:
 - "Watch list": `NT + DD`
 - "At risk": `VU + EN + CR`
 
-Counts here are species-facet counts by IUCN category from the conservation query, not local population estimates. These counts load after the rest of the poster is shown: the numbers read `…` until they arrive, and the section is hidden if they fail. No species card depends on them. A locked sightings card keeps its content live (like the sources card), so it never freezes the placeholder.
+Counts here are species-facet counts by IUCN category from the conservation query, not local population estimates. These counts load after the rest of the poster is shown: the numbers read `…` until they arrive, and the section is hidden if they fail. No species card depends on them. The sightings card always shows live content (like the sources card), so it never freezes the placeholder.
 
 The comparison bars come from `comparison_precompute.json`, not from live browser computation. The selected place is matched to the nearest precomputed city within 75 km; if no city matches, the app uses the row for the place's country (by ISO code), and only without a country code the first country row whose bounding box contains the point. Bounding boxes alone are unreliable: France's spans its overseas territories. When a country row is used, the card is titled with the country's name ("How Mali compares"), so a city never presents its country's figures as its own. The card currently displays:
 
@@ -147,7 +147,7 @@ If the local data is too sparse for a species slot, that slot is skipped. Bee Ar
 
 ### Thematic Species
 
-The poster can show two primary thematic 1 x 1 species cards, plus hidden backup candidates used to fill gaps after locks. Three themes are built:
+The poster can show two primary thematic 1 x 1 species cards, plus hidden backup candidates used to fill gaps in the grid. Three themes are built:
 
 - In season: top `speciesKey` records for the current calendar month, `facetLimit=5`, keep up to 3.
 - Small wonder: merges insect `classKey=216` and fungus `kingdomKey=5`, `facetLimit=5` per source, keep up to 3 unique species. Both searches are shared with the insect and fungus hero slots.
@@ -256,7 +256,7 @@ The hook sorts by ratio descending, resolves metadata for the top 15, chooses a 
 
 ### Sources And QR
 
-The sources card shows Bee Around branding, GBIF branding, and a QR code for the current share URL. It is locked by default at the bottom-right, but its content stays live so the QR code always matches the current poster state.
+The sources card shows Bee Around branding, GBIF branding, and a QR code for the current share URL. It is pinned to the bottom-right, and its content stays live so the QR code always matches the current poster state.
 
 Top dataset metadata is fetched for the 3 largest `datasetKey` facet values:
 
@@ -301,7 +301,7 @@ Species candidates are built independently, then a single deduplication pass avo
 
 This is why a highly recorded species may be present in a lower-priority pool but not appear: it may already be visible elsewhere.
 
-## Regenerate, Seeds, And Locks
+## Regenerate, Seeds, And Pinned Cards
 
 `posterSeed` starts at 1 and increments when the user clicks Regenerate. Seeded choices use an FNV-1a hash and a mulberry32 pseudo-random generator. Given the same place, seed, language, and source data, the same poster choices should be reproduced.
 
@@ -311,17 +311,17 @@ Regenerate can change:
 - which thematic cards appear;
 - the signature species pick;
 - grid placement;
-- any unlocked cards.
+- every card except the pinned title and sources cards.
 
 It does not change the selected place or the underlying GBIF query area.
 
-Most cards can be locked. The poster state (`src/lib/posterState.ts`) is the seed plus a list of fixed cards, each with:
+In v2 people cannot lock cards from the interface: the per-card lock buttons were removed to keep the poster simple. The locking mechanism still exists underneath, because it pins the title and sources cards and restores links shared from the original version. The poster state (`src/lib/posterState.ts`) is the seed plus a list of fixed cards, each with:
 
 - `slotId`
 - the seed its content came from
 - grid `x` and `y`, in a grid of `g` columns (6 unless the user acted on a narrower screen)
 
-A fixed card is either locked (kept across Regenerate until unlocked) or held (just unlocked, kept as it is until the next Regenerate, so the click never swaps the card). The title and sources cards start locked. Locking records the seed the visible content came from, which can be older than the current seed.
+A fixed card is either locked (kept across Regenerate until unlocked) or held (just unlocked, kept as it is until the next Regenerate, so the click never swaps the card). The title and sources cards start locked. A lock records the seed the visible content came from, which can be older than the current seed.
 
 The poster is a pure function of this state and the place's data (`src/lib/posterLayout.ts`):
 
@@ -349,7 +349,7 @@ Fixed cards use `l=` (locked) and `h=` (held), each a list of:
 <slotId>_<x36>_<y36>_<seed36>,...
 ```
 
-Absent `l=` means the default locks (title top-left, sources bottom-right). Empty `l=` means no locks at all. `g=` is the column count the positions refer to, left out when it is 6.
+Absent `l=` means the default locks (title top-left, sources bottom-right). Empty `l=` means no locks at all. v2 never writes other locks itself, but it still restores them from older shared links. `g=` is the column count the positions refer to, left out when it is 6.
 
 The URL also stores `lang=` and `theme=`.
 
