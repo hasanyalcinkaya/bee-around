@@ -203,17 +203,17 @@ textarea {
   position: fixed;
   inset: 0 0 auto;
   z-index: 45;
-  height: calc(var(--topbar-h, 4.25rem) + 3.5rem);
+  height: calc(var(--topbar-h, 4.25rem) + 3rem);
   background: linear-gradient(
     to bottom,
-    rgb(var(--color-canvas) / 0.97) 0%,
-    rgb(var(--color-canvas) / 0.94) 65%,
+    rgb(var(--color-canvas) / 0.99) 0%,
+    rgb(var(--color-canvas) / 0.98) 78%,
     rgb(var(--color-canvas) / 0) 100%
   );
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  backdrop-filter: blur(32px) saturate(1.1);
-  -webkit-backdrop-filter: blur(32px) saturate(1.1);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
