@@ -433,6 +433,8 @@ The notebook writes a full working output, but the app ships a slim runtime file
 
 The PDF button opens the browser print dialog. From there, choose Save as PDF or print normally. The poster is sized as a fixed grid, so exported versions keep the same card arrangement. Species photos are raster images; text, icons, QR code, and most layout graphics remain browser-rendered.
 
+On phones (a touch screen whose short side is at most 600 px, see `src/lib/isPhone.ts`) the PDF button is replaced by a Share button. Phone browsers print the poster unreliably, so Share opens the phone's share sheet with the poster link instead, to print it later from a computer. Where the share sheet is not available, the link is copied and the icon briefly turns into a check mark. Tablets and computers keep the PDF button.
+
 ## Usage Monitoring
 
 The site uses [GoatCounter](https://www.goatcounter.com/), which is cookieless and stores no personal data. Besides page views, `src/lib/analytics.ts` sends a few anonymous events, each at most once per page load:

@@ -14,6 +14,7 @@ import { selectLensData, useLensPools } from '../hooks/useLensData'
 import { useSpeciesImages } from '../hooks/lensData/speciesImages'
 import type { Placement } from '../lib/gridPacker'
 import { printPosterToPdf } from '../lib/printPoster'
+import { isPhone } from '../lib/isPhone'
 import { usePosterColumns } from '../hooks/usePosterColumns'
 import {
   getUiText,
@@ -235,6 +236,33 @@ function BentoPoster({
     }
   }, [isLanguageMenuOpen])
 
+  // Phones share the poster link instead of printing (see lib/isPhone).
+  const [onPhone] = useState(isPhone)
+  const [linkCopied, setLinkCopied] = useState(false)
+  useEffect(() => {
+    if (!linkCopied) return
+    const timer = window.setTimeout(() => setLinkCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [linkCopied])
+
+  const handleShare = async () => {
+    if (isToolbarDisabled) return
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `Bee Around - ${placeName}`, url: shareUrl })
+      } catch {
+        // Closing the share sheet rejects; nothing to do.
+      }
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setLinkCopied(true)
+    } catch {
+      // No clipboard access: the address bar still holds the link.
+    }
+  }
+
   const handleDownloadPdf = () => {
     if (isToolbarDisabled) return
     // On a narrow viewport the poster is packed at 2 or 3 columns. Re-pack to
@@ -296,21 +324,47 @@ function BentoPoster({
           </svg>
           {uiText.toolbar.regenerate}
         </button>
-        <button
-          type="button"
-          className="bento-toolbar__btn bento-toolbar__btn--pdf"
-          aria-label={uiText.toolbar.pdf}
-          onClick={handleDownloadPdf}
-          disabled={isToolbarDisabled}
-          title={uiText.toolbar.pdfTitle}
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 4v11" />
-            <path d="m7 10.5 5 5 5-5" />
-            <path d="M5 20h14" />
-          </svg>
-          <span className="bento-toolbar__label">{uiText.toolbar.pdf}</span>
-        </button>
+        {onPhone ? (
+          <button
+            type="button"
+            className="bento-toolbar__btn bento-toolbar__btn--pdf bento-toolbar__btn--share"
+            aria-label={uiText.toolbar.share}
+            onClick={handleShare}
+            disabled={isToolbarDisabled}
+            title={uiText.toolbar.shareTitle}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {linkCopied ? (
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              ) : (
+                <>
+                  <path d="M12 15V4" />
+                  <path d="m7.5 8.5 4.5-4.5 4.5 4.5" />
+                  <path d="M8 11H6v9h12v-9h-2" />
+                </>
+              )}
+            </svg>
+            <span className="bento-toolbar__label" aria-live="polite">
+              {linkCopied ? uiText.toolbar.shareCopied : uiText.toolbar.share}
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="bento-toolbar__btn bento-toolbar__btn--pdf"
+            aria-label={uiText.toolbar.pdf}
+            onClick={handleDownloadPdf}
+            disabled={isToolbarDisabled}
+            title={uiText.toolbar.pdfTitle}
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 4v11" />
+              <path d="m7 10.5 5 5 5-5" />
+              <path d="M5 20h14" />
+            </svg>
+            <span className="bento-toolbar__label">{uiText.toolbar.pdf}</span>
+          </button>
+        )}
         {onShowAbout && (
           <button
             type="button"
