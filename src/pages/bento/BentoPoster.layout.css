@@ -196,7 +196,7 @@ img[src=""] { visibility: hidden; }
 }
 
 /* Loading bee */
-.lynx-loader {
+.brand-loader {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -205,23 +205,24 @@ img[src=""] { visibility: hidden; }
   text-align: center;
 }
 
-.lynx-loader__track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: visible;
-}
-
-.theme-dark .lynx-loader__track {
-  filter: invert(1);
-}
-
-.lynx-loader__track svg {
+/* The BeeAround mark, turning: a quick turn, a short rest, so it reads
+   as "working" without spinning like a generic throbber. */
+.brand-loader__mark {
   display: block;
+  aspect-ratio: 174 / 161;
+  height: auto !important;
+  background: rgb(var(--color-ink));
+  mask: var(--brand-mark-url) center / contain no-repeat;
+  -webkit-mask: var(--brand-mark-url) center / contain no-repeat;
+  animation: brand-loader-turn 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-.lynx-loader__label {
+@keyframes brand-loader-turn {
+  0% { rotate: 0deg; }
+  70%, 100% { rotate: 360deg; }
+}
+
+.brand-loader__label {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -233,21 +234,21 @@ img[src=""] { visibility: hidden; }
   color: rgb(var(--color-ink-soft));
 }
 
-.lynx-loader__dots {
+.brand-loader__dots {
   display: inline-flex;
   width: 1.15em;
   justify-content: flex-start;
 }
 
-.lynx-loader__dots span {
+.brand-loader__dots span {
   opacity: 0.2;
-  animation: lynx-loader-dot 1.1s ease-in-out infinite;
+  animation: brand-loader-dot 1.1s ease-in-out infinite;
 }
 
-.lynx-loader__dots span:nth-child(2) { animation-delay: 0.16s; }
-.lynx-loader__dots span:nth-child(3) { animation-delay: 0.32s; }
+.brand-loader__dots span:nth-child(2) { animation-delay: 0.16s; }
+.brand-loader__dots span:nth-child(3) { animation-delay: 0.32s; }
 
-@keyframes lynx-loader-dot {
+@keyframes brand-loader-dot {
   0%, 80%, 100% {
     opacity: 0.2;
     transform: translateY(0);
@@ -258,8 +259,17 @@ img[src=""] { visibility: hidden; }
   }
 }
 
+@keyframes brand-loader-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lynx-loader__dots span {
+  .brand-loader__mark {
+    animation: brand-loader-pulse 1.2s ease-in-out infinite alternate;
+  }
+
+  .brand-loader__dots span {
     animation: none;
     opacity: 1;
     transform: none;

@@ -1,6 +1,6 @@
 # Bee Around
 
-![A Bee Around poster for Istanbul: a grid of cards showing species photos, record counts, seasonality, conservation status and data sources.](public/og.jpg)
+![The Bee Around landing page: a place search asking "What lives around you?", surrounded by species cards with photos and GBIF observation counts.](public/og.jpg)
 
 **[Try it live →](https://hasanyalcinkaya.github.io/bee-around/)**
 
@@ -79,7 +79,7 @@ The project emphasizes:
 v2 keeps the data pipeline of the original and reworks how the poster looks and behaves:
 
 - **Visual language.** Flat white cards with a thin border, photo-first species cards with an observation count on the image, and colour-coded taxonomy pills (kingdom, phylum, class). Self-hosted Inter for all text.
-- **Brand.** A new BeeAround logo set (mark, wordmark, horizontal and stacked lockups) in `public/brand/`, used in the header, the sources card, the About page, and the favicon.
+- **Brand.** A new BeeAround logo set (mark, wordmark, horizontal and stacked lockups) in `public/brand/`, used in the header, the landing page, the sources card, the About page, and the favicon. While a poster loads, the mark turns in place of the old bee animation (which also drops the `lottie-web` dependency).
 - **Two themes.** Light and dark replace the five themed skins, switched with one button.
 - **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.

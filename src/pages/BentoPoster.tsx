@@ -414,7 +414,7 @@ function BentoPoster({
         {isLoadingSnapshot && (
           <div className="bento-grid-loading" role="status" aria-live="polite">
             <Loader
-              size={112}
+              size={56}
               label={uiText.toolbar.loadingSnapshot}
               steps={uiText.toolbar.loadingSnapshotSteps}
             />
