@@ -591,8 +591,18 @@
 /* Missing-image placeholder used when no source resolves. */
 .bento-img-placeholder {
   display: block;
-  background:
-    url('/patterns/species_pattern.svg') center / min(38%, 5rem) no-repeat,
-    rgb(var(--color-surface-soft-alt-2));
-  opacity: 0.9;
+  position: relative;
+  background: rgb(var(--color-surface-soft-alt-2));
+}
+
+.bento-img-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(30%, 4rem);
+  aspect-ratio: 174 / 161;
+  background: rgb(var(--color-muted) / 0.45);
+  mask: url('/brand/mark.svg') center / contain no-repeat;
+  -webkit-mask: url('/brand/mark.svg') center / contain no-repeat;
 }

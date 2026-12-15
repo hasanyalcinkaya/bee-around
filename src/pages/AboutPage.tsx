@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { normalizeUiLanguage, type UiLanguage } from '../i18n/uiText'
 
 interface Props {
@@ -723,7 +724,14 @@ function AboutPage({ onBack, language }: Props) {
         <section className="about-top-row">
           <section className="about-card about-hero-card">
             <p className="about-kicker">{text.kicker}</p>
-            <h1 id="about-page-title">Bee Around</h1>
+            <h1 id="about-page-title" className="about-hero-logo">
+              <span
+                className="about-hero-logo__art"
+                aria-hidden="true"
+                style={{ '--brand-stacked-url': `url("${import.meta.env.BASE_URL}brand/stacked.svg")` } as CSSProperties}
+              />
+              <span className="about-sr-only">Bee Around</span>
+            </h1>
             <p>{text.description}</p>
             <div className="about-github-links" aria-label={text.docLinksAria}>
               <a href={`${docsBaseUrl}/README.md`} target="_blank" rel="noopener noreferrer">

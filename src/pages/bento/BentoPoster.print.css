@@ -218,13 +218,10 @@
     width: 13rem !important;
   }
 
-  .bento-sources__brand-logo {
-    width: 2.25rem !important;
-    height: 2.25rem !important;
-  }
-
-  .bento-sources__brand-name {
-    font-size: 1.4rem !important;
+  .bento-sources__brand {
+    width: 13rem !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .bento-sources__logo-link {

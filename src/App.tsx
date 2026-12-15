@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import BentoPoster from './pages/BentoPoster'
 import AboutPage from './pages/AboutPage'
 import {
@@ -19,7 +19,7 @@ import ThemeToggle from './components/ThemeToggle'
 
 type AppView = 'poster' | 'about'
 
-const brandLogoSrc = `${import.meta.env.BASE_URL}logo.svg`
+const brandAsset = (name: string) => `url("${import.meta.env.BASE_URL}brand/${name}.svg")`
 const THEME_STORAGE_KEY = 'bee-around-theme'
 
 const readThemeFromStorage = (): AppTheme => {
@@ -119,15 +119,20 @@ function App() {
   return (
     <div className={`app-shell ${themeClassName(theme)} text-ink`}>
       <header className="app-header">
-        <button type="button" className="app-brand" onClick={() => showView('poster')}>
-          <span
-            className="app-brand__mark"
-            style={{ '--brand-logo-url': `url("${brandLogoSrc}")` } as React.CSSProperties}
-          />
-          <span className="app-brand__text">
-            <span className="app-brand__name">Bee Around</span>
-            <span className="app-brand__tag">{uiText.toolbar.appTagline}</span>
-          </span>
+        <button
+          type="button"
+          className="app-brand"
+          onClick={() => showView('poster')}
+          aria-label="Bee Around"
+          style={
+            {
+              '--brand-lockup-url': brandAsset('lockup'),
+              '--brand-mark-url': brandAsset('mark'),
+            } as CSSProperties
+          }
+        >
+          <span className="app-brand__logo" aria-hidden="true" />
+          <span className="app-brand__tag">{uiText.toolbar.appTagline}</span>
         </button>
       </header>
       {view === 'about' && (

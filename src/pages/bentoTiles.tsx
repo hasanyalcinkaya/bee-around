@@ -15,7 +15,7 @@
  * Future hooks (not implemented yet — the shape is ready for them):
  *   - Priority / max-instance caps per card type for tight layouts.
  */
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { LensData } from '../hooks/useLensData'
 import type { Anchor } from '../lib/gridPacker'
 import { POSTER_GRID_AREA } from '../lib/posterGrid'
@@ -1165,7 +1165,7 @@ export const CARD_DEFS: CardDef[] = [
     size: { w: 2, h: 1 },
     className: 'bento-card bento-sources',
     build: ({ data, language, shareUrl, uiText }) => {
-      const brandLogoSrc = `${import.meta.env.BASE_URL}logo.svg`
+      const brandLockupUrl = `url("${import.meta.env.BASE_URL}brand/lockup.svg")`
       const gbifLogoSrc = `${import.meta.env.BASE_URL}gbif-logo.png`
       return [
         {
@@ -1174,16 +1174,12 @@ export const CARD_DEFS: CardDef[] = [
           render: ({ disableTooltips = false } = {}) => (
             <>
               <div className="bento-sources__text">
-                <div className="bento-sources__brand" aria-label="Bee Around">
-                  <img
-                    src={brandLogoSrc}
-                    alt=""
-                    className="bento-sources__brand-logo"
-                    loading="eager"
-                    decoding="async"
-                  />
-                  <span className="bento-sources__brand-name">Bee Around</span>
-                </div>
+                <div
+                  className="bento-sources__brand"
+                  role="img"
+                  aria-label="Bee Around"
+                  style={{ '--brand-lockup-url': brandLockupUrl } as CSSProperties}
+                />
                 <span className="bento-sources__separator" aria-hidden="true" />
                 <span className="bento-card__kicker">{uiText.poster.dataFrom}</span>
                 <a

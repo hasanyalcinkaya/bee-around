@@ -200,31 +200,13 @@
 }
 
 .bento-sources__brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  max-width: 100%;
-  color: rgb(var(--color-ink));
-}
-
-.bento-sources__brand-logo {
   display: block;
-  width: 1.5rem;
-  height: 1.5rem;
-  object-fit: contain;
-  flex: 0 0 auto;
-}
-
-.theme-dark .bento-sources__brand-logo {
-  filter: invert(1);
-}
-
-.bento-sources__brand-name {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1;
-  white-space: nowrap;
+  width: 7.5rem;
+  max-width: 100%;
+  aspect-ratio: 857 / 161;
+  background: rgb(var(--color-ink));
+  mask: var(--brand-lockup-url) left center / contain no-repeat;
+  -webkit-mask: var(--brand-lockup-url) left center / contain no-repeat;
 }
 
 .bento-sources__separator {
@@ -402,8 +384,8 @@
     font-size: 0.8125rem;
   }
 
-  .bento-sources__brand-name {
-    font-size: 1.0625rem;
+  .bento-sources__brand {
+    width: 8.75rem;
   }
 
   .bento-sources__line {
@@ -468,13 +450,8 @@
     column-gap: 0.5rem;
   }
 
-  .bento-sources__brand-logo {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-
-  .bento-sources__brand-name {
-    font-size: 0.8125rem;
+  .bento-sources__brand {
+    width: 6rem;
   }
 
   .bento-sources__line {
