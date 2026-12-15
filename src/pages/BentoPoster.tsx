@@ -28,6 +28,7 @@ import {
 } from '../lib/posterLayout'
 import type { Place } from '../types/lens'
 import { ALL_IMAGE_SOURCES } from '../api/speciesImage'
+import { countFirstPosterTime, countPosterWithoutSpecies } from '../lib/analytics'
 import {
   buildBentoTiles,
   buildSpeciesBackupTiles,
@@ -37,6 +38,10 @@ import { POSTER_GRID_AREA, POSTER_GRID_H, POSTER_GRID_W } from '../lib/posterGri
 import ThemeToggle from '../components/ThemeToggle'
 import type { AppTheme } from '../lib/theme'
 import './BentoPoster.css'
+
+// Only the first poster of a page load is timed: it is what someone opening
+// a shared link waits for, measured from the start of the page load.
+let firstPosterTimed = false
 
 /** A complete poster, ready to show. */
 type PosterView = {
@@ -198,6 +203,17 @@ function BentoPoster({
   const showLanguageMenu = isLanguageMenuOpen && !isToolbarDisabled
   const shownCols = shownView?.cols ?? GRID_W
   const shownRows = POSTER_GRID_AREA / shownCols
+
+  useEffect(() => {
+    if (isLoadingSnapshot || firstPosterTimed) return
+    firstPosterTimed = true
+    countFirstPosterTime(performance.now() / 1000)
+  }, [isLoadingSnapshot])
+
+  const hasSpecies = view ? view.cards.some((c) => c.speciesIds?.length) : null
+  useEffect(() => {
+    if (hasSpecies === false) countPosterWithoutSpecies()
+  }, [hasSpecies])
 
   useEffect(() => {
     if (!isLanguageMenuOpen) return

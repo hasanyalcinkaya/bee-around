@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { countEvent } from '../lib/analytics'
 
 type Props = { children: ReactNode }
 type State = { error: Error | null }
@@ -19,6 +20,7 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Bee Around crashed:', error, info.componentStack)
+    countEvent(`error/${error.name}: ${error.message}`, 'Crash')
   }
 
   render() {
