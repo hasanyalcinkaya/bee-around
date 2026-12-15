@@ -83,7 +83,7 @@ v2 keeps the data pipeline of the original and reworks how the poster looks and 
 - **Two themes.** Light and dark replace the five themed skins, switched with one button.
 - **Simpler poster model.** A poster is just a place and a seed. Per-card locking was removed: the title and sources cards are pinned to their corners, and Regenerate reshuffles everything else. Share links carry only place, seed, language, and theme.
 - **Quieter interactions.** No hover panels on the sources card; its datasets open from a Sources button instead. Bee cards hum gently instead of shaking.
-- **Landing page.** Visitors start from a search screen instead of a ready-made poster. Nine species cards drift around the search with real worldwide GBIF counts and CC0 iNaturalist photos; Istanbul is the first suggested place. The landing page makes no API calls until a place is chosen.
+- **Landing page.** Visitors start from a search screen instead of a ready-made poster. Six species cards drift around the search with real worldwide GBIF counts and CC0 iNaturalist photos; Istanbul is the first suggested place. The landing page makes no API calls until a place is chosen.
 - **No tracking.** The GoatCounter visitor counter and its usage events were removed; the site sends nothing but its data and image requests.
 
 ## Learn More

@@ -312,9 +312,6 @@ The species cards on the landing page use photos released under CC0 on iNaturali
 - *Alcedo atthis*: Wouter Koch, [iNaturalist observation 3614281](https://www.inaturalist.org/observations/3614281)
 - *Salamandra salamandra*: Harukano, [iNaturalist observation 271825146](https://www.inaturalist.org/observations/271825146)
 - *Sciurus vulgaris*: Murielle Desrois, [iNaturalist observation 38095132](https://www.inaturalist.org/observations/38095132)
-- *Papilio machaon*: bobhunter2, [iNaturalist observation 187392364](https://www.inaturalist.org/observations/187392364)
-- *Phoenicopterus roseus*: Irene, [iNaturalist observation 394274362](https://www.inaturalist.org/observations/394274362)
-- *Erinaceus europaeus*: steve b, [iNaturalist observation 176330797](https://www.inaturalist.org/observations/176330797)
 
 Their observation counts are worldwide GBIF occurrence counts collected on 2026-12-15, not counts for any one place.
 

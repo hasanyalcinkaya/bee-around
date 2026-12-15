@@ -40,7 +40,7 @@
 }
 
 .landing__logo {
-  margin: 0 0 1.75rem;
+  margin: 0 0 3rem;
   line-height: 0;
 }
 
@@ -178,15 +178,12 @@
 
 /* Positions, as a share of the page: the middle column stays clear for the
    hero. --t varies the drift so the cards never move in step. */
-.landing__card--1 { --x: 3%;  --y: 9%;  --r: -8deg; --t: 9s; }
-.landing__card--2 { --x: 13%; --y: 40%; --r: 5deg;  --t: 11s; }
-.landing__card--3 { --x: 4%;  --y: 70%; --r: -4deg; --t: 10s; }
-.landing__card--4 { --x: 25%; --y: 77%; --r: 8deg;  --t: 12s; }
-.landing__card--5 { --x: 79%; --y: 8%;  --r: 7deg;  --t: 10s; }
-.landing__card--6 { --x: 85%; --y: 39%; --r: -6deg; --t: 9s; }
-.landing__card--7 { --x: 72%; --y: 66%; --r: -7deg; --t: 11s; }
-.landing__card--8 { --x: 54%; --y: 82%; --r: 5deg;  --t: 10s; }
-.landing__card--9 { --x: 36%; --y: -7%; --r: -5deg; --t: 12s; }
+.landing__card--1 { --x: 4%;  --y: 8%;  --r: -8deg; --t: 9s; }
+.landing__card--2 { --x: 12%; --y: 42%; --r: 5deg;  --t: 11s; }
+.landing__card--3 { --x: 5%;  --y: 72%; --r: -4deg; --t: 10s; }
+.landing__card--4 { --x: 80%; --y: 7%;  --r: 7deg;  --t: 10s; }
+.landing__card--5 { --x: 85%; --y: 40%; --r: -6deg; --t: 12s; }
+.landing__card--6 { --x: 77%; --y: 71%; --r: -7deg; --t: 11s; }
 
 @keyframes landing-card-in {
   from { opacity: 0; translate: 0 1.5rem; }
@@ -221,8 +218,7 @@
     );
   }
   .landing__card--2,
-  .landing__card--6 { display: none; }
-  .landing__card--9 { --x: 40%; }
+  .landing__card--5 { display: none; }
   .landing__card .bento-media__count {
     left: 0.5rem;
     bottom: 0.4rem;
@@ -238,12 +234,10 @@
     padding: 6rem 1rem 9rem;
   }
   .landing__subtitle { font-size: 0.9375rem; }
-  .landing__card--4,
-  .landing__card--7,
-  .landing__card--9 { display: none; }
+  .landing__logo { margin-bottom: 2rem; }
   .landing__card--1 { --x: -7%; --y: 9%; }
-  .landing__card--5 { --x: 67%; --y: 8%; }
+  .landing__card--4 { --x: 67%; --y: 8%; }
   .landing__card--3 { --x: -5%; --y: 77%; }
-  .landing__card--8 { --x: 63%; --y: 79%; }
+  .landing__card--6 { --x: 63%; --y: 79%; }
   .landing__card .bento-pills { display: none; }
 }
