@@ -98,7 +98,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Back',
     kicker: 'About',
     description:
-      'Bee Around turns open GBIF biodiversity records into playful, shareable portraits of places. Pick a place, refresh for a new lens, lock favorite cards, and export a poster for outreach, education, or quick discovery.',
+      'Bee Around turns open GBIF biodiversity records into playful, shareable portraits of places. Pick a place, refresh for a new lens, and export a poster for outreach, education, or quick discovery.',
     docLinksAria: 'Detailed documentation links',
     howItWorks: 'How it works',
     dataNotes: 'Data notes',
@@ -169,8 +169,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Why does Regenerate stay repeatable?',
-      p1: 'Every poster has a seed. Regenerate changes the seed, rotating eligible top candidates and unlocked card positions.',
-      p2: 'Species are deduplicated across cards, and shared links store the place, seed, theme, language, and locks.',
+      p1: 'Every poster has a seed. Regenerate changes the seed, rotating eligible top candidates and card positions.',
+      p2: 'Species are deduplicated across cards, and shared links store the place, seed, theme, and language.',
       seed1: 'Seed 1',
       seed2: 'Seed 2',
       shareUrl: 'Share URL',
@@ -185,7 +185,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Retour',
     kicker: 'À propos',
     description:
-      'Bee Around transforme les données ouvertes de biodiversité de GBIF en portraits de lieux ludiques et partageables. Choisissez un lieu, actualisez pour obtenir un nouvel angle, verrouillez vos cartes préférées et exportez une affiche pour la médiation, l\'éducation ou la découverte rapide.',
+      'Bee Around transforme les données ouvertes de biodiversité de GBIF en portraits de lieux ludiques et partageables. Choisissez un lieu, actualisez pour obtenir un nouvel angle et exportez une affiche pour la médiation, l\'éducation ou la découverte rapide.',
     docLinksAria: 'Liens de documentation détaillés',
     howItWorks: 'Fonctionnement',
     dataNotes: 'Notes sur les données',
@@ -256,8 +256,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Pourquoi Régénérer reste-t-il reproductible ?',
-      p1: 'Chaque affiche a une graine. Régénérer change la graine, ce qui fait tourner les candidats éligibles et les positions de cartes non verrouillées.',
-      p2: 'Les espèces sont dédoublonnées entre les cartes, et les liens partagés stockent le lieu, la graine, le thème, la langue et les verrouillages.',
+      p1: 'Chaque affiche a une graine. Régénérer change la graine, ce qui fait tourner les candidats éligibles et les positions des cartes.',
+      p2: 'Les espèces sont dédoublonnées entre les cartes, et les liens partagés stockent le lieu, la graine, le thème et la langue.',
       seed1: 'Graine 1',
       seed2: 'Graine 2',
       shareUrl: 'URL de partage',
@@ -272,7 +272,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Volver',
     kicker: 'Acerca de',
     description:
-      'Bee Around convierte registros abiertos de biodiversidad de GBIF en retratos de lugares juguetones y compartibles. Elige un lugar, actualiza para obtener una nueva mirada, bloquea tus tarjetas favoritas y exporta un póster para divulgación, educación o descubrimiento rápido.',
+      'Bee Around convierte registros abiertos de biodiversidad de GBIF en retratos de lugares juguetones y compartibles. Elige un lugar, actualiza para obtener una nueva mirada y exporta un póster para divulgación, educación o descubrimiento rápido.',
     docLinksAria: 'Enlaces de documentación detallada',
     howItWorks: 'Cómo funciona',
     dataNotes: 'Notas de datos',
@@ -343,8 +343,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: '¿Por qué Regenerar sigue siendo repetible?',
-      p1: 'Cada póster tiene una semilla. Regenerar cambia la semilla, rotando candidatos principales elegibles y posiciones de tarjetas desbloqueadas.',
-      p2: 'Las especies se deduplican entre tarjetas, y los enlaces compartidos guardan el lugar, la semilla, el tema, el idioma y los bloqueos.',
+      p1: 'Cada póster tiene una semilla. Regenerar cambia la semilla, rotando candidatos principales elegibles y posiciones de tarjetas.',
+      p2: 'Las especies se deduplican entre tarjetas, y los enlaces compartidos guardan el lugar, la semilla, el tema y el idioma.',
       seed1: 'Semilla 1',
       seed2: 'Semilla 2',
       shareUrl: 'URL compartida',
@@ -359,7 +359,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Geri',
     kicker: 'Hakkında',
     description:
-      'Bee Around, GBIF\'teki açık biyoçeşitlilik kayıtlarını yerlerin eğlenceli ve paylaşılabilir portrelerine dönüştürür. Bir yer seçin, yeni bir bakış için yenileyin, sevdiğiniz kartları kilitleyin ve erişim, eğitim ya da hızlı keşif için poster dışa aktarın.',
+      'Bee Around, GBIF\'teki açık biyoçeşitlilik kayıtlarını yerlerin eğlenceli ve paylaşılabilir portrelerine dönüştürür. Bir yer seçin, yeni bir bakış için yenileyin ve erişim, eğitim ya da hızlı keşif için poster dışa aktarın.',
     docLinksAria: 'Ayrıntılı dokümantasyon bağlantıları',
     howItWorks: 'Nasıl çalışır',
     dataNotes: 'Veri notları',
@@ -430,8 +430,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Yenile neden tekrarlanabilir kalıyor?',
-      p1: 'Her posterin bir tohumu vardır. Yenile tohumu değiştirir; uygun üst adayları ve kilitsiz kart konumlarını döndürür.',
-      p2: 'Türler kartlar arasında tekilleştirilir; paylaşılan bağlantılar yeri, tohumu, temayı, dili ve kilitleri saklar.',
+      p1: 'Her posterin bir tohumu vardır. Yenile tohumu değiştirir; uygun üst adayları ve kart konumlarını döndürür.',
+      p2: 'Türler kartlar arasında tekilleştirilir; paylaşılan bağlantılar yeri, tohumu, temayı ve dili saklar.',
       seed1: 'Tohum 1',
       seed2: 'Tohum 2',
       shareUrl: 'Paylaşım URL\'si',
@@ -446,7 +446,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Zurück',
     kicker: 'Über',
     description:
-      'Bee Around verwandelt offene GBIF-Biodiversitätsdaten in spielerische, teilbare Porträts von Orten. Wählen Sie einen Ort, aktualisieren Sie für eine neue Perspektive, sperren Sie Lieblingskarten und exportieren Sie ein Poster für Vermittlung, Bildung oder schnelle Entdeckung.',
+      'Bee Around verwandelt offene GBIF-Biodiversitätsdaten in spielerische, teilbare Porträts von Orten. Wählen Sie einen Ort, aktualisieren Sie für eine neue Perspektive und exportieren Sie ein Poster für Vermittlung, Bildung oder schnelle Entdeckung.',
     docLinksAria: 'Detaillierte Dokumentationslinks',
     howItWorks: 'So funktioniert es',
     dataNotes: 'Datennotizen',
@@ -517,8 +517,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Warum bleibt Neu generieren reproduzierbar?',
-      p1: 'Jedes Poster hat einen Seed. Neu generieren ändert den Seed und rotiert geeignete Top-Kandidaten sowie nicht gesperrte Kartenpositionen.',
-      p2: 'Arten werden über Karten hinweg dedupliziert, und geteilte Links speichern Ort, Seed, Theme, Sprache und Sperren.',
+      p1: 'Jedes Poster hat einen Seed. Neu generieren ändert den Seed und rotiert geeignete Top-Kandidaten sowie Kartenpositionen.',
+      p2: 'Arten werden über Karten hinweg dedupliziert, und geteilte Links speichern Ort, Seed, Theme und Sprache.',
       seed1: 'Seed 1',
       seed2: 'Seed 2',
       shareUrl: 'Teilen-URL',
@@ -533,7 +533,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Indietro',
     kicker: 'Informazioni',
     description:
-      'Bee Around trasforma i record aperti di biodiversità di GBIF in ritratti di luoghi giocosi e condivisibili. Scegli un luogo, aggiorna per una nuova prospettiva, blocca le schede preferite ed esporta un poster per divulgazione, educazione o scoperta rapida.',
+      'Bee Around trasforma i record aperti di biodiversità di GBIF in ritratti di luoghi giocosi e condivisibili. Scegli un luogo, aggiorna per una nuova prospettiva ed esporta un poster per divulgazione, educazione o scoperta rapida.',
     docLinksAria: 'Link alla documentazione dettagliata',
     howItWorks: 'Come funziona',
     dataNotes: 'Note sui dati',
@@ -604,8 +604,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Perché Rigenera resta ripetibile?',
-      p1: 'Ogni poster ha un seed. Rigenera cambia il seed, ruotando candidati principali idonei e posizioni delle schede non bloccate.',
-      p2: 'Le specie sono deduplicate tra schede, e i link condivisi salvano luogo, seed, tema, lingua e blocchi.',
+      p1: 'Ogni poster ha un seed. Rigenera cambia il seed, ruotando candidati principali idonei e posizioni delle schede.',
+      p2: 'Le specie sono deduplicate tra schede, e i link condivisi salvano luogo, seed, tema e lingua.',
       seed1: 'Seed 1',
       seed2: 'Seed 2',
       shareUrl: 'URL di condivisione',
@@ -620,7 +620,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     back: 'Voltar',
     kicker: 'Sobre',
     description:
-      'Bee Around transforma registros abertos de biodiversidade do GBIF em retratos de lugares divertidos e compartilháveis. Escolha um lugar, atualize para uma nova lente, bloqueie cartões favoritos e exporte um pôster para divulgação, educação ou descoberta rápida.',
+      'Bee Around transforma registros abertos de biodiversidade do GBIF em retratos de lugares divertidos e compartilháveis. Escolha um lugar, atualize para uma nova lente e exporte um pôster para divulgação, educação ou descoberta rápida.',
     docLinksAria: 'Links de documentação detalhada',
     howItWorks: 'Como funciona',
     dataNotes: 'Notas de dados',
@@ -691,8 +691,8 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     },
     regenerate: {
       title: 'Por que Regenerar continua repetível?',
-      p1: 'Todo pôster tem uma semente. Regenerar muda a semente, alternando candidatos principais elegíveis e posições de cartões desbloqueados.',
-      p2: 'As espécies são deduplicadas entre cartões, e links compartilhados guardam lugar, semente, tema, idioma e bloqueios.',
+      p1: 'Todo pôster tem uma semente. Regenerar muda a semente, alternando candidatos principais elegíveis e posições de cartões.',
+      p2: 'As espécies são deduplicadas entre cartões, e links compartilhados guardam lugar, semente, tema e idioma.',
       seed1: 'Semente 1',
       seed2: 'Semente 2',
       shareUrl: 'URL de compartilhamento',
