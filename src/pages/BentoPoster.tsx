@@ -360,7 +360,11 @@ function BentoPoster({
         </div>
       </div>
 
-      <div className={`bento-grid-wrap${isLoadingSnapshot ? ' bento-grid-wrap--loading' : ''}`}>
+      <div
+        className={`bento-grid-wrap${isLoadingSnapshot ? ' bento-grid-wrap--loading' : ''}${
+          shownView ? '' : ' bento-grid-wrap--empty'
+        }`}
+      >
         <div
           className="bento-grid"
           style={{
@@ -414,7 +418,7 @@ function BentoPoster({
         {isLoadingSnapshot && (
           <div className="bento-grid-loading" role="status" aria-live="polite">
             <Loader
-              size={56}
+              size={76}
               label={uiText.toolbar.loadingSnapshot}
               steps={uiText.toolbar.loadingSnapshotSteps}
             />
