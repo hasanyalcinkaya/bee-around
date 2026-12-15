@@ -288,15 +288,15 @@ test('language-specific metadata stays separate and non-429 failures are not ret
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     const language = new Headers(init.headers).get('Accept-Language')
     calls.push({ url, language })
-    return language === 'de' ? response(400) : response(200, { key: 1, vernacularName: language })
+    return language === 'de' ? response(400) : response(200, { key: 1, vernacularName: `Name ${language}` })
   })
   const english = api.fetchSpecies({ speciesKey: 1, language: 'en' })
   const german = assert.rejects(api.fetchSpecies({ speciesKey: 1, language: 'de' }), /\(400\)/)
   await clock.advance(1000)
-  assert.equal((await english).vernacularName, 'en')
+  assert.equal((await english).vernacularName, 'Name en')
   await german
   assert.equal(calls.length, 2)
-  assert.equal((await api.fetchSpecies({ speciesKey: 1, language: 'en' })).vernacularName, 'en')
+  assert.equal((await api.fetchSpecies({ speciesKey: 1, language: 'en' })).vernacularName, 'Name en')
   assert.equal(calls.length, 2)
 })
 

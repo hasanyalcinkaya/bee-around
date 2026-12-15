@@ -317,6 +317,8 @@ vernacularName -> canonicalName -> scientificName
 
 Scientific names remain visible because common names may be missing, duplicated, translated differently, or region-specific.
 
+GBIF passes common names on as each source wrote them, and some sources write them all in lower case ("black rat"). A name with no capital letter at all is capitalised before it is shown (`src/lib/commonName.ts`): in English each word ("Black Rat", matching iNaturalist's style), in other languages only the first letter, with that language's casing rules (Turkish "ispinoz" becomes "İspinoz"). Names that already contain a capital letter are shown as GBIF gives them.
+
 Images are best-effort. For every species without an existing image, the app tries active image sources in priority order:
 
 1. iNaturalist: `/v1/taxa?per_page=10&rank=species&q={canonicalName}`. The result must exactly match the scientific name, or else its `matched_term` must (this finds species iNaturalist lists under a newer name, e.g. GBIF's *Aquila pomarina* is iNaturalist's *Clanga pomarina*), to avoid fuzzy mismatches. Uses `default_photo.medium_url` and `square_url` where available.

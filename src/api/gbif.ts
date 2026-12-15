@@ -1,3 +1,5 @@
+import { tidyCommonName } from '../lib/commonName'
+
 const GBIF_BASE_URL = 'https://api.gbif.org/v1'
 // GBIF is moving to the Catalogue of Life (COL XR) taxonomy, whose taxon keys
 // differ from the integer GBIF Backbone keys used throughout the app (taxon
@@ -537,7 +539,11 @@ export const fetchSpecies = async ({ speciesKey, signal, language }: SpeciesRequ
 			? { 'Accept-Language': normalizedLanguage }
 			: undefined,
 	})
-		.then((result) => {
+		.then((species) => {
+			const result = species && {
+				...species,
+				vernacularName: tidyCommonName(species.vernacularName, normalizedLanguage),
+			}
 			speciesCache.set(cacheKey, result)
 			return result
 		})
