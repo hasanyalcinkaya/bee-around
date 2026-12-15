@@ -310,27 +310,6 @@ function BentoPoster({
     })
   }, [forcePosterWide, shownView?.cols, placeName, state.seed])
 
-  const toggleLock = (card: PosterCard, at: Placement) => {
-    if (isToolbarDisabled || !card.slotId || !shownView) return
-    const shown = new Map<string, { x: number; y: number }>()
-    for (const c of shownView.cards) {
-      const p = shownView.placements.get(c.id)
-      if (c.slotId && p) shown.set(c.slotId, { x: p.x, y: p.y })
-    }
-    if (lockedSlotIds.has(card.slotId)) {
-      dispatch({ type: 'unlock', slotId: card.slotId, cols: shownView.cols, shown })
-    } else {
-      dispatch({
-        type: 'lock',
-        // The seed the visible content came from, which is not always the
-        // current seed (e.g. a card kept after unlocking).
-        card: { slotId: card.slotId, seed: card.sourceSeed, x: at.x, y: at.y },
-        cols: shownView.cols,
-        shown,
-      })
-    }
-  }
-
   return (
     <div className="bento-shell">
       <div className="bento-toolbar">
@@ -452,7 +431,6 @@ function BentoPoster({
               const p = shownView?.placements.get(t.id)
               if (!p) return null
               const isLocked = !!t.slotId && lockedSlotIds.has(t.slotId)
-              const canLock = !!t.slotId && !t.className.includes('bento-card--filler')
               const tileKey = t.slotId ? `slot-${t.slotId}` : `tile-${t.id}`
               const className = [
                 t.className,
@@ -465,33 +443,6 @@ function BentoPoster({
               }
               const cardBody = (
                 <>
-                  {canLock && (
-                    <button
-                      type="button"
-                      className={
-                        'bento-lock-btn' + (isLocked ? ' bento-lock-btn--on' : '')
-                      }
-                      onClick={() => toggleLock(t, p)}
-                      title={isLocked ? uiText.toolbar.unlockCardTitle : uiText.toolbar.lockCardTitle}
-                      aria-label={isLocked ? uiText.toolbar.unlockCard : uiText.toolbar.lockCard}
-                      aria-pressed={isLocked}
-                      disabled={isLoadingSnapshot}
-                    >
-                      <svg viewBox="0 0 24 24" aria-hidden="true" width="17" height="17">
-                        {isLocked ? (
-                          <path
-                            fill="currentColor"
-                            d="M6 10V8a6 6 0 1 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1Zm2 0h8V8a4 4 0 1 0-8 0v2Z"
-                          />
-                        ) : (
-                          <path
-                            fill="currentColor"
-                            d="M8 10V8a4 4 0 0 1 7.874-1 1 1 0 1 1-1.948.45A2 2 0 0 0 10 8v2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h3Z"
-                          />
-                        )}
-                      </svg>
-                    </button>
-                  )}
                   {t.render({ disableTooltips: isLoadingSnapshot })}
                 </>
               )

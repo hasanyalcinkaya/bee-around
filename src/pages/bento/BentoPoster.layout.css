@@ -429,72 +429,6 @@ img[src=""] { visibility: hidden; }
   pointer-events: none;
 }
 
-/* ── Per-card lock toggle ─────────────────────────────────────────────
-   A small round button in the top-right corner of every lockable card.
-   Quiet until the card is hovered, solid when the card is locked. */
-.bento-lock-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 4;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border-radius: 999px;
-  border: 1px solid rgb(var(--color-line));
-  background: rgb(var(--color-surface) / 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: rgb(var(--color-ink));
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 120ms ease, background-color 120ms ease, transform 80ms ease;
-}
-
-.bento-lock-btn svg {
-  width: 14px;
-  height: 14px;
-}
-
-.bento-card:hover > .bento-lock-btn,
-.bento-lock-btn:focus-visible { opacity: 1; }
-.bento-lock-btn:hover { transform: scale(1.06); }
-.bento-lock-btn:disabled {
-  opacity: 0;
-  transform: none;
-}
-
-.bento-lock-btn:focus-visible {
-  outline: 2px solid rgb(var(--pill-indigo-fg));
-  outline-offset: 2px;
-}
-
-.bento-lock-btn--on,
-.bento-card:hover > .bento-lock-btn--on {
-  opacity: 1;
-  border-color: rgb(var(--color-ink));
-  background: rgb(var(--color-ink));
-  color: rgb(var(--color-canvas));
-}
-
-.bento-card--locked {
-  border-color: rgb(var(--color-ink) / 0.55);
-}
-
-/* Touch screens never hover, so the lock stays visible, and an invisible
-   margin brings its tap area to ~44px without changing how it looks. */
-@media (hover: none) {
-  .bento-lock-btn { opacity: 0.85; }
-  .bento-lock-btn::before {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
-}
-
 /* ── Card type ────────────────────────────────────────── */
 .bento-card__kicker {
   font-size: 0.75rem;
@@ -511,12 +445,5 @@ img[src=""] { visibility: hidden; }
 
   .bento-card__kicker {
     font-size: 0.8125rem;
-  }
-
-  .bento-lock-btn {
-    width: 30px;
-    height: 30px;
-    top: 10px;
-    right: 10px;
   }
 }

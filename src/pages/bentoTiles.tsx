@@ -26,7 +26,6 @@ import { SPECIES_MINI_COUNT } from '../data/lensSelection'
 import { IMAGE_SOURCE_LABELS } from '../api/speciesImage'
 import TitlePlaceName from './bento/TitlePlaceName'
 import type {
-  DatasetSummary,
   ImageCredit,
   SpeciesCard,
   ThematicStripCard,
@@ -214,16 +213,6 @@ const imageCreditTitle = (
 
 type SpeciesInfoCard = SpeciesCard | ThreatenedSpecies | SignatureSpeciesCard
 
-const formatCount = (count: number | undefined, language: UiLanguage) =>
-  typeof count === 'number' ? count.toLocaleString(language) : null
-
-const datasetMetaLine = (dataset: DatasetSummary, uiText: UiText) =>
-  [
-    dataset.publisher ? `${uiText.poster.sourcesPublisher}: ${dataset.publisher}` : null,
-    dataset.doi ? `DOI: ${dataset.doi}` : null,
-    dataset.license ? `${uiText.poster.sourcesLicense}: ${dataset.license}` : null,
-  ].filter(Boolean).join(' · ')
-
 const formatRatio = (ratio: number) =>
   ratio >= 10 ? `${Math.round(ratio)}×` : `${ratio.toFixed(1)}×`
 
@@ -351,72 +340,6 @@ const renderSpeciesInfoButton = (
       className={classes}
       ariaLabel={uiText.poster.speciesDetailsAria(sp.commonName)}
       panelClassName="bento-species-info__panel"
-      panel={panel}
-      disabled={disabled}
-    />
-  )
-}
-
-const renderSourcesInfoButton = (
-  data: LensData,
-  {
-    language,
-    uiText,
-    disabled = false,
-  }: {
-    language: UiLanguage
-    uiText: UiText
-    disabled?: boolean
-  },
-) => {
-  const datasets = data.datasetSummaries.slice(0, 5)
-  const panel = (
-    <>
-      <span className="bento-sources-info__title">{uiText.poster.sources}</span>
-      <span className="bento-sources-info__note">
-        {uiText.poster.sourcesDataNote}
-      </span>
-      {datasets.length > 0 && (
-        <span className="bento-sources-info__section">
-          <span className="bento-sources-info__heading">{uiText.poster.sourcesTopDatasets}</span>
-          {datasets.map((dataset) => {
-            const count = formatCount(dataset.occurrenceCount, language)
-            const meta = datasetMetaLine(dataset, uiText)
-            return (
-              <a
-                key={dataset.key}
-                className="bento-sources-info__dataset"
-                href={`https://www.gbif.org/dataset/${dataset.key}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => event.currentTarget.blur()}
-              >
-                <span className="bento-sources-info__dataset-title">
-                  {dataset.title}
-                  <span className="bento-sources-info__external" aria-hidden="true">↗︎</span>
-                </span>
-                {count && (
-                  <span className="bento-sources-info__dataset-count">
-                    {uiText.poster.sourcesMatchingRecords(count)}
-                  </span>
-                )}
-                {meta && <span className="bento-sources-info__dataset-meta">{meta}</span>}
-              </a>
-            )
-          })}
-        </span>
-      )}
-      <span className="bento-sources-info__note">
-        {uiText.poster.sourcesReuseNote}
-      </span>
-    </>
-  )
-
-  return (
-    <BentoTooltip
-      className="bento-sources-info"
-      ariaLabel={`${uiText.poster.sources}: ${uiText.poster.sourcesAttributionAria}`}
-      panelClassName="bento-sources-info__panel"
       panel={panel}
       disabled={disabled}
     />
@@ -1164,14 +1087,14 @@ export const CARD_DEFS: CardDef[] = [
     type: 'sources',
     size: { w: 2, h: 1 },
     className: 'bento-card bento-sources',
-    build: ({ data, language, shareUrl, uiText }) => {
+    build: ({ shareUrl, uiText }) => {
       const brandLockupUrl = `url("${import.meta.env.BASE_URL}brand/lockup.svg")`
       const gbifLogoSrc = `${import.meta.env.BASE_URL}gbif-logo.png`
       return [
         {
           id: 'sources',
           slotId: 'sources',
-          render: ({ disableTooltips = false } = {}) => (
+          render: () => (
             <>
               <div className="bento-sources__text">
                 <div
@@ -1212,11 +1135,6 @@ export const CARD_DEFS: CardDef[] = [
                   />
                 </div>
               )}
-              {renderSourcesInfoButton(data, {
-                language,
-                uiText,
-                disabled: disableTooltips,
-              })}
             </>
           ),
         },

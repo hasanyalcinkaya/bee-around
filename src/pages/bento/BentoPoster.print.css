@@ -59,9 +59,7 @@
 
   /* Interactive chrome has no place on a printed poster. */
   .bento-toolbar,
-  .bento-lock-btn,
   .bento-species-info,
-  .bento-sources-info,
   .bento-grid-loading,
   .app-header {
     display: none !important;
