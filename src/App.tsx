@@ -204,6 +204,7 @@ function App() {
           onThemeChange={setTheme}
           commonNameLanguage={commonNameLanguage}
           onLanguageChange={setCommonNameLanguage}
+          onShowAbout={view === 'home' ? () => showView('about') : undefined}
         />
       )}
 
@@ -246,11 +247,14 @@ function AppHeaderControls({
   onThemeChange,
   commonNameLanguage,
   onLanguageChange,
+  onShowAbout,
 }: {
   theme: AppTheme
   onThemeChange: (theme: AppTheme) => void
   commonNameLanguage: UiLanguage
   onLanguageChange: (language: UiLanguage) => void
+  /** Shown on the landing page; the About page itself has a Back button. */
+  onShowAbout?: () => void
 }) {
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const languageMenuRef = useRef<HTMLDivElement | null>(null)
@@ -269,6 +273,21 @@ function AppHeaderControls({
 
   return (
     <div className="bento-toolbar app-header-controls" aria-label={uiText.toolbar.displayOptions}>
+      {onShowAbout && (
+        <button
+          type="button"
+          className="bento-toolbar__icon-btn"
+          title={uiText.toolbar.about}
+          aria-label={uiText.toolbar.about}
+          onClick={onShowAbout}
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.9">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 10.5v5.25" strokeLinecap="round" />
+            <path d="M12 7.25h.01" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
       <ThemeToggle theme={theme} onChange={onThemeChange} label={uiText.toolbar.theme} />
       <div className="bento-toolbar__menu" ref={languageMenuRef}>
         <button

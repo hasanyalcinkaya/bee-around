@@ -42,7 +42,7 @@ The app requests this endpoint with the selected language as `Accept-Language`. 
 - `canonicalName` and `scientificName` as fallbacks;
 - `kingdom`, `phylum`, and `class` for the visible taxon line.
 
-Every species info panel links to the sources below. With a mouse the panel opens on hover and closes as soon as the pointer leaves the card, so click the card to keep it open and use its links. On touch screens, tap the card to open it and tap elsewhere to close it.
+Every species info panel links to the sources below. With a mouse the panel opens on hover and stays while the pointer is on the card or on the panel itself, so its links can be clicked; it closes once the pointer leaves both. On touch screens, tap the card to open it and tap elsewhere to close it.
 
 The panel links to:
 
