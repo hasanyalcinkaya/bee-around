@@ -16,10 +16,8 @@ type AboutText = {
   posterIngredientsAria: string
   posterIngredients: string[]
   teamAria: string
-  developerCardAria: string
-  designerCardAria: string
-  developer: string
-  designer: string
+  /** The badge on both team cards: we both worked on everything. */
+  coCreator: string
   area: {
     title: string
     p1: string
@@ -105,10 +103,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Poster ingredients',
     posterIngredients: ['Sightings on GBIF', 'Biodiversity Portrait', 'Data from GBIF'],
     teamAria: 'Project team',
-    developerCardAria: 'Developer card',
-    designerCardAria: 'Designer card',
-    developer: 'Developer',
-    designer: 'Designer',
+    coCreator: 'Co-creator',
     area: {
       title: 'What area is the poster about?',
       p1: 'Place search comes from OpenStreetMap Nominatim. Bee Around keeps the selected label, center point, country code, and bounding box.',
@@ -192,10 +187,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Ingrédients de l\'affiche',
     posterIngredients: ['Observations sur GBIF', 'Portrait de biodiversité', 'Données de GBIF'],
     teamAria: 'Équipe du projet',
-    developerCardAria: 'Carte développeur',
-    designerCardAria: 'Carte designer',
-    developer: 'Développeur',
-    designer: 'Designer',
+    coCreator: 'Co-créateur',
     area: {
       title: 'Quelle zone l\'affiche couvre-t-elle ?',
       p1: 'La recherche de lieu vient d\'OpenStreetMap Nominatim. Bee Around conserve le libellé choisi, le point central, le code pays et la boîte englobante.',
@@ -279,10 +271,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Ingredientes del póster',
     posterIngredients: ['Observaciones en GBIF', 'Retrato de biodiversidad', 'Datos de GBIF'],
     teamAria: 'Equipo del proyecto',
-    developerCardAria: 'Tarjeta de desarrollador',
-    designerCardAria: 'Tarjeta de diseñador',
-    developer: 'Desarrollador',
-    designer: 'Diseñador',
+    coCreator: 'Cocreador',
     area: {
       title: '¿De qué área trata el póster?',
       p1: 'La búsqueda de lugares viene de OpenStreetMap Nominatim. Bee Around conserva la etiqueta seleccionada, el punto central, el código de país y el cuadro delimitador.',
@@ -366,10 +355,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Poster bileşenleri',
     posterIngredients: ['GBIF gözlemleri', 'Biyoçeşitlilik Portresi', 'GBIF verisi'],
     teamAria: 'Proje ekibi',
-    developerCardAria: 'Geliştirici kartı',
-    designerCardAria: 'Tasarımcı kartı',
-    developer: 'Geliştirici',
-    designer: 'Tasarımcı',
+    coCreator: 'Ortak yapımcı',
     area: {
       title: 'Poster hangi alanı anlatıyor?',
       p1: 'Yer araması OpenStreetMap Nominatim üzerinden gelir. Bee Around seçilen etiketi, merkez noktasını, ülke kodunu ve sınırlayıcı kutuyu saklar.',
@@ -453,10 +439,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Poster-Bestandteile',
     posterIngredients: ['GBIF-Nachweise', 'Biodiversitätsporträt', 'Daten von GBIF'],
     teamAria: 'Projektteam',
-    developerCardAria: 'Entwicklerkarte',
-    designerCardAria: 'Designerkarte',
-    developer: 'Entwickler',
-    designer: 'Designer',
+    coCreator: 'Mitgestalter',
     area: {
       title: 'Welches Gebiet zeigt das Poster?',
       p1: 'Die Ortssuche kommt von OpenStreetMap Nominatim. Bee Around speichert das gewählte Label, den Mittelpunkt, den Ländercode und die Bounding Box.',
@@ -540,10 +523,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Ingredienti del poster',
     posterIngredients: ['Osservazioni su GBIF', 'Ritratto della biodiversità', 'Dati da GBIF'],
     teamAria: 'Team del progetto',
-    developerCardAria: 'Scheda sviluppatore',
-    designerCardAria: 'Scheda designer',
-    developer: 'Sviluppatore',
-    designer: 'Designer',
+    coCreator: 'Co-creatore',
     area: {
       title: 'Di quale area parla il poster?',
       p1: 'La ricerca dei luoghi arriva da OpenStreetMap Nominatim. Bee Around conserva etichetta scelta, punto centrale, codice paese e bounding box.',
@@ -627,10 +607,7 @@ const ABOUT_TEXT: Record<UiLanguage, AboutText> = {
     posterIngredientsAria: 'Ingredientes do pôster',
     posterIngredients: ['Observações no GBIF', 'Retrato da biodiversidade', 'Dados do GBIF'],
     teamAria: 'Equipe do projeto',
-    developerCardAria: 'Cartão de desenvolvedor',
-    designerCardAria: 'Cartão de designer',
-    developer: 'Desenvolvedor',
-    designer: 'Designer',
+    coCreator: 'Cocriador',
     area: {
       title: 'De que área o pôster trata?',
       p1: 'A busca de lugar vem do OpenStreetMap Nominatim. Bee Around guarda o rótulo selecionado, ponto central, código do país e caixa delimitadora.',
@@ -749,25 +726,25 @@ function AboutPage({ onBack, language }: Props) {
           </section>
 
           <div className="about-team-cards" aria-label={text.teamAria}>
-            <article className="about-developer-card bento-card bento-card--mini" aria-label={text.developerCardAria}>
+            <article className="about-developer-card bento-card bento-card--mini" aria-label={`Enes Dikmen, ${text.coCreator}`}>
               <div className="bento-mini__media">
                 <img className="bento-mini__img" src={developerImageSrc} alt="Enes Dikmen" />
               </div>
               <div className="bento-mini__body">
                 <span className="bento-pills">
-                  <span className="bento-pill bento-pill--indigo">{text.developer}</span>
+                  <span className="bento-pill bento-pill--indigo">{text.coCreator}</span>
                 </span>
                 <span className="bento-mini__name">Enes Dikmen</span>
                 <span className="bento-mini__sci">Homo sapiens</span>
               </div>
             </article>
-            <article className="about-developer-card bento-card bento-card--mini" aria-label={text.designerCardAria}>
+            <article className="about-developer-card bento-card bento-card--mini" aria-label={`Hasan Yalçınkaya, ${text.coCreator}`}>
               <div className="bento-mini__media">
                 <img className="bento-mini__img" src={designerImageSrc} alt="Hasan Yalçınkaya" />
               </div>
               <div className="bento-mini__body">
                 <span className="bento-pills">
-                  <span className="bento-pill bento-pill--indigo">{text.designer}</span>
+                  <span className="bento-pill bento-pill--indigo">{text.coCreator}</span>
                 </span>
                 <span className="bento-mini__name">Hasan Yalçınkaya</span>
                 <span className="bento-mini__sci">Homo sapiens</span>
